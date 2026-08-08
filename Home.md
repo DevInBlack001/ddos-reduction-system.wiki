@@ -1,0 +1,87 @@
+# FLOD System
+
+**First Line Of Defense**
+
+An adaptive two stage Layer 4 volumetric DDoS mitigation gateway.
+
+## What It Does
+
+Most DDoS mitigation uses fixed thresholds: block anything sending more than
+some hard coded number of packets per second. That fails in both directions.
+Your legitimate traffic spikes during a busy period and real users get blocked;
+an attacker stays just under the line and gets through.
+
+FLOD learns what your normal traffic looks like and moves its own detection
+boundaries to match. It distinguishes a DDoS flood from a flash crowd, a
+legitimate surge, without anyone adjusting a threshold by hand.
+
+It sits inline on a gateway between the traffic source and the hosts you are
+protecting, and it drops or throttles offending sources in the kernel.
+
+## How It Is Built
+
+Two stages, connected by a Unix domain socket.
+
+**Stage 1** is a Rust sensor. It captures every packet headed for a protected
+host, computes rate and source diversity over short windows, and compares them
+against a running baseline it maintains itself. When a window looks wrong, it
+sends a feature vector to Stage 2. When nothing looks wrong, it still reports
+periodically so the dashboard stays current.
+
+**Stage 2** is a Python service. It receives those feature vectors, runs a
+Random Forest classifier to decide whether the window is normal traffic, a
+flash crowd, or an attack, and issues kernel level enforcement through ipset
+and iptables. It also serves the web dashboard.
+
+The split matters: Stage 1 is on the packet path and must stay fast, so it does
+only arithmetic. Stage 2 does the expensive work and is never in the way of a
+packet.
+
+## What It Detects
+
+FLOD works on Layer 4 volumetric floods that are visible from packet headers
+alone: rate, source IP entropy, protocol mix, and how concentrated traffic is
+on its busiest source. In practice that means floods which are both high volume
+and concentrated, arriving from a bounded set of real addresses. SYN, UDP, and
+ICMP floods qualify, as does reflected and amplified traffic returning from a
+finite set of reflectors.
+
+Two things are explicitly out of scope:
+
+**Randomized source spoofing.** Forging a new source address for every packet
+inverts the signal the detector looks for. Entropy goes up instead of down.
+Closing this needs features the current pipeline does not extract.
+
+**Application layer attacks.** No request content is parsed, so low and slow
+request floods, connection exhaustion such as Slowloris, and anything that
+looks ordinary per packet but is malicious per request are outside what a
+header only feature set can see.
+
+## Where to Go Next
+
+| Page | What it covers |
+|---|---|
+| [Installation](Installation) | Requirements, install, first login |
+| [Configuration](Configuration) | Sensor flags, enforcement tuning, alerts |
+| [Dashboard Guide](Dashboard-Guide) | Every page in the web console |
+| [Troubleshooting](Troubleshooting) | When something is not working |
+
+The [README](https://github.com/DevInBlack001/ddos-reduction-system) covers the
+detection theory: Welford's algorithm, Shannon entropy, the EWMA rate, and how
+the classifier is trained and evaluated.
+
+## Reporting Problems
+
+Bugs and feature requests go in the issue tracker.
+
+Security vulnerabilities do not. Read
+[SECURITY.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/SECURITY.md)
+first and report privately.
+
+## A Note on Scope
+
+This is a capstone project built as a learning exercise in network security,
+statistical detection, and systems programming. It is a working system, and it
+does what this wiki describes, but it has not been through the kind of
+adversarial testing a production security product needs. Deploy it on a lab
+network or somewhere you can afford to have it be wrong.

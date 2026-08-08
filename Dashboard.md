@@ -1,0 +1,166 @@
+# Dashboard Guide
+
+The web console runs on port 8000 of the gateway. Every page requires a login,
+and sessions expire after ten minutes of inactivity.
+
+## Overview
+
+The landing page has two tabs.
+
+**Overview** shows the whole gateway: total packet rate, the count of blocked
+and rate limited addresses, engine status, and the most recent mitigation
+actions. The rate figure here is the most recent window from whichever
+protected host reported last, so under load it moves constantly.
+
+**Target Monitor** narrows to one protected host. Pick it from the selector and
+the charts, boundaries, and classification all become specific to that host.
+
+### Reading the Charts
+
+Each chart draws three lines: the measured value, the boundary the sensor is
+currently using, and the learned baseline.
+
+The gap between baseline and boundary is the sensor's tolerance, set by the `k`
+multiplier. When the measured line crosses the boundary, that window is flagged.
+
+Two things are being watched.
+
+**Rate** is packets per second, smoothed. It crossing *above* its boundary
+means more traffic than this host normally receives.
+
+**Entropy** measures how spread out the traffic is across source addresses. High
+entropy means many sources contributing evenly. Low entropy means a few sources
+dominating. It crossing *below* its boundary means traffic has become
+concentrated, which is what a flood from a bounded set of sources looks like.
+
+Neither alone is conclusive, which is why the classifier looks at both together
+along with protocol mix and source concentration.
+
+### Classification
+
+Each window is labelled:
+
+| Label | Meaning |
+|---|---|
+| Normal | Traffic consistent with the learned baseline |
+| Flash Crowd | A genuine surge, high volume but well distributed |
+| DDoS | High volume and concentrated |
+
+The distinction between the middle and last rows is the point of the project. A
+flash crowd has many sources sending moderately. An attack has few sources
+sending heavily. Volume alone cannot tell them apart.
+
+### Egress View
+
+If an egress interface is configured, the overview also shows what arrived
+against what was forwarded. The difference is what enforcement actually dropped.
+
+Without an egress interface this reads as unavailable rather than zero, because
+nothing was measured.
+
+## Active Flows
+
+Every source currently sending to a protected host, with its rate, destination,
+port, protocol, and enforcement status.
+
+The filter narrows to Normal, Flash Crowd, or DDoS. A flow's classification is
+its *destination's* classification, since the classifier scores traffic per
+protected host rather than per individual flow. Flows toward a host with no
+metrics yet stay unclassified and appear only under All.
+
+Each row has actions to block, rate limit, or whitelist that source
+immediately.
+
+## Network Map
+
+A live graph of what is talking to what. Nodes are addresses, edges are flows,
+and edge weight follows rate. Node colour shows role and enforcement state.
+
+Positions persist across refreshes, so the graph animates as traffic changes
+rather than rearranging itself every few seconds. Nodes can be dragged.
+
+## Traffic
+
+The same data as the network map in table form, sortable, showing source,
+destination, port, protocol, rate, and status. Easier than the graph when you
+want to read exact numbers or find one specific address.
+
+## Interfaces
+
+Every network interface on the gateway with its address, MAC, link state, and
+whether it is in promiscuous mode.
+
+The interfaces the sensor is actually capturing on are identified from the
+service unit, so this reflects what is configured rather than what is assumed.
+
+## Firewall
+
+Three things live here.
+
+**Blocked addresses**, dropped outright, with time remaining on each entry.
+Entries expire on their own so a mistake heals without intervention.
+
+**Rate limited addresses**, throttled to the configured cap rather than
+dropped.
+
+**The whitelist**, never enforced against at any tier.
+
+The enforcement tuning described in [Configuration](Configuration) is editable
+here too.
+
+Everything shown is read directly from the kernel ipsets, not from a cached
+copy, so it is what is actually in force.
+
+## Targets
+
+The protected hosts. Adding one tells Stage 2 to track and report on that
+address.
+
+This does not change what the sensor captures. The capture filter comes from
+the service unit, and a target added here that the sensor is not filtering for
+will simply never show traffic. The two need to stay in step.
+
+## Event Log
+
+Every enforcement action: what was done, to which source, on behalf of which
+protected host, at what rate, and how the window was classified.
+
+The rate recorded is that individual source's own rate, not the window total.
+
+## Alerts
+
+Discord webhook and email configuration, with a test button for each.
+
+The stored app password is never sent back to the browser. The field shows
+whether one is set, and typing a new value replaces it.
+
+## Users
+
+Add accounts, change passwords, remove accounts.
+
+The last remaining account cannot be deleted, since that would lock everyone
+out with no recovery path short of running `setup_admin.py` on the machine.
+
+Changing a password or deleting an account immediately invalidates that user's
+active sessions.
+
+## Incident Response
+
+Generates a PDF report covering the period you select: charts, the network
+topology, enforcement actions taken, and affected hosts.
+
+Diagrams are drawn on the server as vector graphics rather than uploaded from
+the browser, so they stay sharp at any zoom and the server never renders an
+image it was handed.
+
+All timestamps in the report are UTC.
+
+## Keeping Current
+
+The dashboard polls every two seconds, and the sensor reports on a matching
+heartbeat, so a quiet host's figures are never more than a couple of seconds
+behind. A host under attack updates faster still, because every flagged window
+reports immediately.
+
+If a page shows stale data or stops updating, see
+[Troubleshooting](Troubleshooting).

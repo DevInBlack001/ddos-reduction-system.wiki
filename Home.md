@@ -63,7 +63,7 @@ header only feature set can see.
 |---|---|
 | [Installation](Installation) | Requirements, install, first login |
 | [Configuration](Configuration) | Sensor flags, enforcement tuning, alerts |
-| [Dashboard Guide](Dashboard-Guide) | Every page in the web console |
+| [Dashboard Guide](Dashboard) | Every page in the web console |
 | [Troubleshooting](Troubleshooting) | When something is not working |
 
 The [README](https://github.com/DevInBlack001/ddos-reduction-system) covers the

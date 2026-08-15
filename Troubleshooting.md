@@ -1,5 +1,8 @@
 # Troubleshooting
 
+> For the **1.x** line. Running 0.5.5 or earlier? See
+> [Troubleshooting 0.x](Troubleshooting-0x).
+
 Start here:
 
 ```bash
@@ -87,10 +90,20 @@ it.
 
 Remedies, in order of preference:
 
-1. Raise `--k` so the boundary sits further from the average.
-2. Raise `block_rate_floor_pps` and `ratelimit_rate_floor_pps` so a low absolute
+1. Measure the right boundaries instead of guessing at them. Once traffic is
+   back to normal:
+
+   ```bash
+   sudo python3 scripts/calibrate.py --auto-debug --apply
+   ```
+
+   It reads your own traffic and sets the sigma floors so the boundary sits
+   past ordinary variation. Run it without `--apply` first if you want to see
+   the numbers before committing to them.
+2. Raise `--k` so the boundary sits further from the average.
+3. Raise `block_rate_floor_pps` and `ratelimit_rate_floor_pps` so a low absolute
    rate cannot trigger enforcement whatever the baseline says.
-3. Whitelist the sources if they are known and fixed.
+4. Whitelist the sources if they are known and fixed.
 
 Rate limited addresses recover on their own when their entry expires. To clear
 one immediately, use the firewall page or:
@@ -98,6 +111,98 @@ one immediately, use the firewall page or:
 ```bash
 sudo ipset del ddos_ratelimit <address>
 ```
+
+## Everything Is Flagged and It Never Stops
+
+A specific and self sustaining version of the case above. Almost every window
+fires, the flags are rate anomalies, and the measured rate is far above the
+boundary rather than barely past it:
+
+```
+ANOMALY window 1  | flags=0x01 | r=264.6 (boundary=204.2) | dom_ratio=0.115
+ANOMALY window 2  | flags=0x01 | r=240.9 (boundary=201.7) | dom_ratio=0.156
+ANOMALY window 14 | flags=0x01 | r=209.1 (boundary=201.7) | dom_ratio=0.159
+```
+
+Note that the boundary barely moves while the traffic sits well above it. That
+is the signature: your traffic has genuinely grown, the learned average is
+still at the old level, and it cannot catch up. A flagged window does not
+update the baseline, which is what stops a slow attacker from teaching the
+sensor that a flood is normal. When every window is flagged, that same
+protection means the average is stuck.
+
+It will not resolve on its own. Wipe the learned baseline so it relearns at the
+current level:
+
+```bash
+sudo systemctl stop ddos-stage1
+sudo rm /var/lib/ddos_stage1/baselines.json
+sudo systemctl start ddos-stage1
+```
+
+Warm up takes 200 windows before detection resumes.
+
+`scripts/calibrate.py` reports this condition when it sees it, and
+`--clear-baseline` does the wipe as part of applying new values:
+
+```bash
+sudo python3 scripts/calibrate.py --auto-debug --apply --clear-baseline
+```
+
+If it comes back, the traffic growth was not the whole story. Check whether
+something genuinely is sending more than it used to before dismissing it.
+
+## The Kernel Backend Will Not Start
+
+Only applies with `--capture-mode kernel`. In every case the sensor exits with
+the reason rather than starting degraded, and `--capture-mode pcap` gets you
+running again while you sort it out.
+
+**No object at that path.** The installer builds and installs it, but a manual
+build writes into the source tree, not the runtime path. Re-run the build as
+root so it installs both places:
+
+```bash
+sudo ./scripts/build-ebpf.sh
+```
+
+**The kernel rejected the programs.** The message includes the verifier's own
+log. This is the kernel refusing to run the bytecode, not a compile failure, so
+rebuilding without changing anything will not help. Include that log if you
+report it.
+
+**Needs a target list.** Matching happens in the kernel, so `--victim-ips` or
+`--victim-subnet` is required. There is no equivalent of running unfiltered.
+
+**Works by hand but not under systemd.** Almost always capabilities. Running as
+root by hand grants everything; the unit grants a specific set. Check it has
+all of these:
+
+```
+AmbientCapabilities=CAP_NET_RAW CAP_BPF CAP_NET_ADMIN CAP_PERFMON
+LimitMEMLOCK=infinity
+```
+
+`CAP_NET_RAW` alone is enough for libpcap but not for loading programs or
+attaching them.
+
+## The Build Cannot Find a Toolchain
+
+The eBPF programs need a nightly Rust toolchain with `rust-src`, plus
+`bpf-linker` and the LLVM it links against. `scripts/install.sh` sets all of
+this up and picks a `bpf-linker` matching the LLVM your distribution ships.
+
+**rustup not found, but you installed it.** If the installer ran under `sudo`,
+rustup went to root's home. `sudo` also rebuilds `PATH`, so a later plain
+`sudo` call cannot see it. The scripts search your home, root's home, and the
+invoking user's home, so run the build the same way you ran the installer.
+
+**A link error naming an LLVM symbol.** `bpf-linker` and LLVM move together and
+the wrong pairing fails at link time. Re-running the installer picks a version
+against the LLVM you actually have. Do not pin a version by hand.
+
+None of this affects the pcap backend, which needs no toolchain beyond a normal
+Rust install.
 
 ## I Locked Myself Out
 

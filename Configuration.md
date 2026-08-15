@@ -1,5 +1,8 @@
 # Configuration
 
+> For the **1.x** line. Running 0.5.5 or earlier? See
+> [Configuration 0.x](Configuration-0x).
+
 There are three places settings live: the Stage 1 service unit, the dashboard,
 and a few JSON files in `stage2/`.
 
@@ -24,10 +27,191 @@ sudo systemctl restart ddos-stage1
 | `--socket <PATH>` | `/run/ddos_stage1/stage1.sock` | IPC socket |
 | `--baseline-path <PATH>` | `/var/lib/ddos_stage1/baselines.json` | Where the learned baseline is saved |
 | `--baseline-ttl-secs <N>` | 3600 | Reject a saved baseline older than this |
+| `--entropy-sigma-floor <F>` | 0.05 | Smallest entropy deviation used for the boundary |
+| `--entropy-sigma-ceiling <F>` | 0.15 | Largest, so the boundary cannot drift too wide |
+| `--rate-sigma-floor <F>` | 50.0 | The same floor for the rate, in pps |
+| `--distributed-dominance <F>` | 0.40 | Below this share from one source, traffic is too spread out to be a flood |
+| `--entropy-min-packets <N>` | 100 | Packets a window needs before its entropy may raise an anomaly |
+| `--capture-mode <MODE>` | pcap | `pcap` or `kernel`. See below |
+| `--bpf-object <PATH>` | `/usr/local/lib/ddos_stage1/ddos-stage1.o` | Compiled programs, for the kernel backend |
 | `--no-filter` | off | Capture everything, for testing only |
 | `--log-file <PATH>` | none | Also write logs to a file |
 
+### Choosing a Capture Backend
+
+**`pcap`** is the default and works anywhere. Packets are copied to user space
+and parsed there.
+
+**`kernel`** runs the counting inside the kernel using XDP on ingress and TC on
+egress, so packets are counted in the driver path rather than after a copy.
+Detection is identical either way: the kernel side only accumulates counts, and
+every decision still happens in user space.
+
+It needs the compiled object, which the installer builds and places at the
+default path above. It also needs a target list or subnet, since matching
+happens in the kernel and there is no equivalent of running without a filter.
+
+```bash
+ddos_stage1 --interface eth0 --victim-subnet 192.0.2.0/24 --capture-mode kernel
+```
+
+Watch the startup log to see which attachment mode the kernel gave you:
+
+```
+Kernel: XDP attached to 'eth0' in driver mode
+```
+
+Driver mode is the fast path. On an interface whose driver has no XDP support
+the sensor falls back to a generic mode and says so; that still works but costs
+more per packet.
+
+If the object is missing or the kernel rejects the programs, the sensor exits
+with the reason rather than starting in a degraded state. Start with
+`--capture-mode pcap` while sorting it out.
+
 Set `RUST_LOG=debug` in the unit's environment for per window detail.
+
+### Setting Values At Install Time
+
+The installer asks whether you want to set tuning values, defaulting to no.
+Answer no unless you already have a reason.
+
+Anything you do not set is left out of the service unit entirely, so the
+sensor's own default applies. That matters for upgrades: a unit with every
+value written into it is frozen at the day it was installed, and a later
+release that improves a default would have no effect on you.
+
+Non interactively:
+
+```bash
+sudo bash scripts/install.sh --interface eth0 --victim-subnet 192.0.2.0/24 \
+    --entropy-sigma-floor 0.08 --no-tuning-prompt
+```
+
+Changing them later means editing `ExecStart` in
+`/etc/systemd/system/ddos-stage1.service`, then `systemctl daemon-reload` and
+restarting.
+
+### Measuring The Right Values Automatically
+
+Start with the defaults. They are what the system was tested against, and the
+sensor relearns your traffic baseline continuously on its own, so most installs
+should never touch these.
+
+**You are not expected to re tune as traffic changes.** The mean and standard
+deviation are relearned continuously with a bounded recency window, so ordinary
+variation across a day or a season is absorbed without intervention. These
+settings exist for the case where the measured statistic goes degenerate, not
+as a description of your network.
+
+When you do need to change them, do not guess. `scripts/calibrate.py` reads the
+sensor's own log and works the values out from what your network actually does:
+
+```bash
+sudo python3 scripts/calibrate.py --auto-debug
+```
+
+It watches for 1000 ordinary windows per protected host, roughly 8 to 17
+minutes, then prints what it found and what it recommends. Nothing is written
+until you ask for it:
+
+```
+Per target, from clean windows only (k=2.00, margin=10%)
+
+target              windows  flagged   mean pps   peak pps   rate flr   entr flr
+--------------------------------------------------------------------------------
+192.0.2.2              1000     1.2%      205.3      241.0       19.0     0.0550
+192.0.2.3              1000     0.4%       48.1       66.7       10.4     0.0410
+
+Recommended, covering every target:
+  --rate-sigma-floor 19.0 --entropy-sigma-floor 0.055
+```
+
+Add `--apply` to save them and restart the sensor:
+
+```bash
+sudo python3 scripts/calibrate.py --auto-debug --apply
+```
+
+**Run it on traffic you know is normal.** It skips windows the sensor flagged,
+and the ten that follow each one, but it cannot tell a genuinely busy afternoon
+from a slow attack. It warns when more than a quarter of the sample was
+flagged, which means the sample is not peacetime and the numbers should not be
+trusted.
+
+| Option | What it does |
+|-|-|
+| `--auto-debug` | Turns on the detailed logging it reads, then turns it back off |
+| `--apply` | Saves the values and restarts the sensor |
+| `--since -6h` | Uses journal history instead of waiting for new windows |
+| `--windows <N>` | Sample size per host, default 1000 |
+| `--clear-baseline` | Also wipes the learned baseline so it relearns |
+| `--reset` | Removes the calibration and returns to the defaults |
+
+Applied values live in `/etc/ddos_stage1/tuning.env`, read by the service unit.
+They override whatever was chosen at install time. Deleting the file and
+restarting gives those back, and `--reset` does the same thing for you.
+
+Calibration is a snapshot, not a subscription. Re run it after a change in what
+your network carries, not on a schedule.
+
+### Reading The Values Yourself
+
+If you would rather see the raw measurements, run the sensor with
+`RUST_LOG=debug` for long enough to pass warm-up and settle. Every window
+prints a line like:
+
+```
+Window #648[victim=192.0.2.2]: r=205.29 pps | h=0.9892 bits |
+  μ_r=150.34 σ_r=39.46 (active=50.00) | μ_h=0.9236 σ_h=0.1096 (active=0.1096)
+```
+
+Read four things out of a few minutes of that:
+
+| What to note | Why |
+|-|-|
+| The range `h` spans | Sets the entropy sigma floor |
+| The range `r` spans | Sets the rate sigma floor |
+| `active=` versus the raw sigma | Tells you whether a bound is binding |
+| Typical packets per window | Sets the entropy minimum |
+
+**`active=`** is the one people miss. It shows the value actually in force
+after the floor and ceiling are applied. When it differs from the raw sigma
+next to it, a bound is doing the work rather than the measurement. That is
+fine when the measurement is degenerate, and a problem when it is not.
+
+Then:
+
+- **Entropy sigma floor.** If `h` ranges across roughly 0.85 to 0.99 on normal
+  traffic, that is a spread of about 0.14. Set the floor to something like a
+  third of the observed spread, so `mean - k * sigma` sits below the lowest
+  ordinary reading rather than through the middle of it.
+- **Rate sigma floor.** Same idea in pps. It exists so a near idle host does
+  not get an absurdly low bar; if your quietest protected host normally sees a
+  few pps, a floor of 50 means ten pps cannot look like a flood.
+- **Entropy minimum packets.** Note how many packets a single ordinary client
+  sends in one window, and set this well above it.
+
+**Confirm afterwards.** A correct setting shows up as ordinary windows no
+longer being flagged, while the anomaly lines that remain have a wide margin
+between the measured value and the boundary. A flagged window whose value sits
+a thousandth below its boundary is noise. One at `h=0.0007` against a boundary
+of `0.94` is a real event.
+
+**Which direction is dangerous.** Too sensitive is loud and self correcting:
+the journal fills with anomalies and you notice within minutes. Too insensitive
+is silent, and you find out during an incident. When unsure, err toward more
+sensitive and let the enforcement tiers below absorb the noise, since a rate
+limit is reversible and a missed flood is not.
+
+The sensor prints every tuning value in force at startup and warns about
+settings that would stop detection working. Check that line after any change:
+
+```
+Analysis: tuning | entropy sigma 0.05..0.15 | rate sigma floor 50 |
+  entropy min packets 100 | distributed dominance 0.4 | emergency 10σ |
+  cooldown 10 windows
+```
 
 ### The k Multiplier
 
@@ -40,6 +224,58 @@ flagged. A larger `k` demands a bigger deviation before anything fires.
 Raise it if you are seeing anomalies on traffic you know is normal. Lower it if
 attacks are getting through. Change it in steps of half a point and watch the
 journal before changing it again.
+
+### The Entropy Sigma Floor
+
+Reach for this when normal traffic is being flagged and the journal shows the
+measured entropy barely below its boundary:
+
+```
+ANOMALY window 34 | flags=0x02 | h=0.9533 (boundary=0.9579) | dom_ratio=0.200
+```
+
+A margin that small, with dominance low, means traffic is well spread and the
+boundary has collapsed onto the mean. That happens when the sensor learned its
+baseline during a period of unusually uniform traffic: the standard deviation
+comes out near zero, so roughly half of ordinary windows fall below their own
+mean and get flagged.
+
+Raising `--entropy-sigma-floor` widens the gap. Compare the entropy figures in
+your own journal over a quiet period: if they range across 0.85 to 0.99, the
+floor needs to be around a third of that spread rather than the default.
+
+`--distributed-dominance` is the companion. A window flagged only on entropy,
+at a normal rate, with dominance below this value is treated as ordinary
+traffic and still updates the baseline. Without that, a boundary sitting too
+close to the mean freezes the baseline permanently and the false positives
+sustain themselves.
+
+Stage 2 has its own copy of this idea in `dominant_ip_ratio_block_threshold`.
+They are separate processes, so changing one does not change the other.
+
+### Quiet Windows Reading As Floods
+
+A different symptom with a different fix. The journal shows total
+concentration at a low rate:
+
+```
+ANOMALY window 14 | flags=0x02 | r=31.4 | h=0.0000 | dom_ratio=1.000
+```
+
+Entropy of zero with dominance of one means every packet in that window came
+from a single source. That is genuinely true and usually meaningless: it
+happens when one client sent a short burst while the others were idle. There
+was only one participant, so of course it was concentrated.
+
+Raise `--entropy-min-packets`. Concentration only carries information when
+there were enough packets for it to be surprising. Size it well above the
+number of packets a single ordinary client sends in one window on your
+network.
+
+Leaving it too low costs more than the false alarm: these windows also freeze
+the baseline, because dominance above `--distributed-dominance` means the
+clean window exception does not apply, so the standard deviation stops
+learning while they keep firing.
 
 ### Training Mode
 
@@ -165,6 +401,7 @@ with enforcement.
 | `stage2/enforcement_config.json` | Tuning above |
 | `stage2/alerts_config.json` | Webhook and SMTP settings |
 | `/var/lib/ddos_stage1/baselines.json` | Learned baseline, survives restart |
+| `/etc/ddos_stage1/tuning.env` | Measured tuning, written by `calibrate.py` |
 | `/run/ddos_stage1/stage1.sock` | IPC socket |
 | `/etc/ddos_stage2/tls/` | Certificate and key |
 

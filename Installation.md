@@ -1,5 +1,8 @@
 # Installation
 
+> For the **1.x** line. Running 0.5.5 or earlier? See
+> [Installation 0.x](Installation-0x).
+
 ## Requirements
 
 **Operating system.** Linux. Stage 1 uses libpcap for raw capture and Stage 2
@@ -14,11 +17,17 @@ matters is that the machine sits on the traffic path.
 The installer handles the package dependencies itself, but for reference:
 
 | Component | Needs |
-|---|---|
+|-|-|
 | Stage 1 | Rust toolchain, libpcap headers |
 | Stage 2 | Python 3, pip, venv |
 | Enforcement | iptables, ipset, the kernel hashlimit module |
 | TLS | openssl, optional but recommended |
+| Kernel capture | LLVM and clang, optional |
+
+The last row is for the kernel level capture backend. The installer sets it up
+when the pieces are available, choosing versions that match what your
+distribution ships. If they are not, the sensor still installs and runs using
+the standard capture path, and the installer says so rather than failing.
 
 ## Network Placement
 
@@ -148,8 +157,30 @@ closely; that is the count reaching analysis. If `raw_captured` stays at zero,
 traffic is not reaching the interface, and the network placement section above
 is where to look.
 
+On `--capture-mode kernel` the equivalent line reads:
+
+```
+Kernel: status | interface=ens19 | ingress=23535 | egress=23180 |
+sources=412 (0.6% of map) | flows=88 | drains=20 | errors=0
+```
+
 The sensor then spends a warm up period learning your baseline before it will
 flag anything. Until it finishes, no enforcement happens by design.
+
+## Optional: Calibrate The Detection
+
+The defaults work, and the sensor relearns your traffic baseline on its own, so
+this is not a required step. If ordinary traffic starts getting flagged, let
+the system measure your network rather than guessing at values:
+
+```bash
+sudo python3 scripts/calibrate.py --auto-debug --apply
+```
+
+It samples 1000 ordinary windows per protected host, roughly 8 to 17 minutes,
+and writes what it finds to `/etc/ddos_stage1/tuning.env`. Run it without
+`--apply` to see the numbers first, and `--reset` to undo it. Configuration
+covers the options.
 
 ## Updating
 

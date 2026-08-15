@@ -57,14 +57,30 @@ request floods, connection exhaustion such as Slowloris, and anything that
 looks ordinary per packet but is malicious per request are outside what a
 header only feature set can see.
 
-## Where to Go Next
+## Which Version Are You Running?
 
-| Page | What it covers |
-|---|---|
-| [Installation](Installation) | Requirements, install, first login |
-| [Configuration](Configuration) | Sensor flags, enforcement tuning, alerts |
-| [Dashboard Guide](Dashboard) | Every page in the web console |
-| [Troubleshooting](Troubleshooting) | When something is not working |
+```bash
+ddos_stage1 --help | head -1
+systemctl status ddos-stage1
+```
+
+Or check the release you installed from. The two lines differ enough that
+following the wrong pages will waste your time.
+
+**1.x** adds a second capture backend that runs in the kernel using XDP and TC,
+selected with `--capture-mode`, along with tuning flags for the detection
+boundaries. Everything from 0.x still works and remains the default.
+
+**0.x** captures in user space with libpcap only. Ended at 0.5.5.
+
+| Page | 1.x | 0.x |
+|-|-|-|
+| Requirements, install, first login | [Installation](Installation) | [Installation 0.x](Installation-0x) |
+| Sensor flags, enforcement tuning, alerts | [Configuration](Configuration) | [Configuration 0.x](Configuration-0x) |
+| When something is not working | [Troubleshooting](Troubleshooting) | [Troubleshooting 0.x](Troubleshooting-0x) |
+| Every page in the web console | [Dashboard Guide](Dashboard) | [Dashboard Guide](Dashboard) |
+
+The dashboard is the same in both lines, so there is one page for it.
 
 The [README](https://github.com/DevInBlack001/ddos-reduction-system) covers the
 detection theory: Welford's algorithm, Shannon entropy, the EWMA rate, and how

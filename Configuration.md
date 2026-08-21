@@ -139,6 +139,15 @@ from a slow attack. It warns when more than a quarter of the sample was
 flagged, which means the sample is not peacetime and the numbers should not be
 trusted.
 
+If it sits without producing anything, it will now tell you why: either a host
+is still warming up, and it names which and how far along, or nothing is being
+logged at debug level at all. `--auto-debug` checks after its restart that the
+log level actually reached the service rather than discovering the problem when
+the collection times out.
+
+**Do not put the gateway in the target set.** See the warning below about a
+wide spread between hosts, which is usually this.
+
 | Option | What it does |
 |-|-|
 | `--auto-debug` | Turns on the detailed logging it reads, then turns it back off |
@@ -154,6 +163,49 @@ restarting gives those back, and `--reset` does the same thing for you.
 
 Calibration is a snapshot, not a subscription. Re run it after a change in what
 your network carries, not on a schedule.
+
+### Choose Targets Before Calibrating
+
+Protect the services, not the machine in front of them. A gateway carries its
+own management traffic, from many sources, at a volume and variability that has
+nothing in common with the hosts behind it. Its address usually sits in the same
+range, so `--victim-subnet` sweeps it in. `--victim-ips` does not.
+
+```bash
+# Sweeps in the gateway if its address is in this range
+--victim-subnet 192.0.2.0/24
+
+# Names only the services
+--victim-ips 192.0.2.10,192.0.2.11,192.0.2.12
+```
+
+Including a gateway costs you twice. Its spread sets the floors for everyone,
+so every real target is measured against a figure taken from infrastructure.
+And because those floors fit it badly, it flags continuously, which means the
+enforcement tiers start throttling whatever talks to it. On a gateway that is
+the operators.
+
+The symptom is a host flagging a large share of its windows on rate while
+entropy stays near maximum and source concentration stays low. That combination
+is well distributed legitimate traffic, not an attack. In one case, removing a
+single such host from a four target set took the other three from about a fifth
+of their windows flagged to none.
+
+If the gateway itself genuinely needs protecting, it needs its own baseline,
+which means its own sensor.
+
+If `--victim-ips` is present, `--victim-subnet` is ignored, so there is no need
+to remove it. But if you remove the subnet without adding a list, the sensor has
+no configured targets at all: the kernel backend refuses to start, and the
+libpcap backend falls back to tracking every destination it sees. Check the
+startup line to confirm what it resolved:
+
+```bash
+journalctl -u ddos-stage1 --no-pager -o cat | grep 'thread started'
+```
+
+It prints `targets=Some(List([...]))`, `targets=Some(Subnet { ... })`, or
+`targets=None`.
 
 ### Reading The Values Yourself
 

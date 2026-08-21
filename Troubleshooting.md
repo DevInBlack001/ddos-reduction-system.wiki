@@ -88,6 +88,23 @@ This happens when your normal traffic is very consistent. A small variance
 puts the boundary almost on top of the average, so ordinary fluctuation crosses
 it.
 
+**First, check which host it is.** If the flagging is concentrated on one host,
+and that host is the gateway rather than a service behind it, the fix is to stop
+protecting it rather than to retune anything. A gateway carries its own
+management traffic at a volume and variability unlike anything behind it, and
+`--victim-subnet` sweeps it into the protected set when its address is in the
+same range. Its spread then sets the floors for every other target as well.
+
+```bash
+# Which hosts are flagging, and how often
+journalctl -u ddos-stage1 --since -1h --no-pager -o cat |
+    grep ANOMALY | grep -o 'victim=[^]]*' | sort | uniq -c | sort -rn
+```
+
+Swap `--victim-subnet` for `--victim-ips` naming only the services, then
+recalibrate. See [Configuration](Configuration) for the details and the check
+that confirms what the sensor resolved.
+
 Remedies, in order of preference:
 
 1. Measure the right boundaries instead of guessing at them. Once traffic is
@@ -288,6 +305,23 @@ journalctl -u ddos-stage2 | grep -i sqlite
 
 Older versions could lose incident records under load while enforcement itself
 succeeded. Updating fixes it.
+
+## A Record Shows n/a, or an Entropy of Zero
+
+`n/a` means the value was never measured, and is correct rather than a fault.
+A release has no rate, because releasing an address is not an observation of
+traffic. An address you blocked by hand has none either. A window verdict with
+no single dominant sender has no source rate to attribute.
+
+An entropy of exactly `0.0000` on a row written **before 1.0.1** means the same
+thing, unknown, but was stored as a number. Zero entropy otherwise means traffic
+concentrated on a single source, so on those older rows it reads as the opposite
+of what may have happened. From 1.0.1 onward an unmeasured entropy is recorded
+as unmeasured, and the value that is recorded comes from the window that drove
+the action rather than from whichever host reported most recently.
+
+Existing rows were not rewritten, because the correct value for them cannot be
+recovered.
 
 ## Services Will Not Start
 

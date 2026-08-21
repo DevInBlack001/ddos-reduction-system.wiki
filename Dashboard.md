@@ -15,6 +15,23 @@ protected host reported last, so under load it moves constantly.
 **Target Monitor** narrows to one protected host. Pick it from the selector and
 the charts, boundaries, and classification all become specific to that host.
 
+### Attack Sources
+
+Beside the target table, the Overview tab lists the addresses that were blocked
+for attacking a protected host, with the target they went after, the rate that
+got them blocked, and when. This is the answer to "which of these addresses was
+actually hostile" for someone who does not already know the network.
+
+Rate limited addresses are deliberately absent. Throttling is also applied as a
+precaution during a flash crowd, and when an attack is distributed enough that
+no single sender can be held responsible, it is applied to every address
+currently talking to the host. Its membership therefore includes bystanders,
+and listing them here would accuse them.
+
+The panel shows only addresses still under enforcement, so entries disappear as
+blocks expire. Under a large attack it shows the busiest and says how many more
+there are.
+
 ### Reading the Charts
 
 Each chart draws three lines: the measured value, the boundary the sensor is
@@ -84,6 +101,21 @@ rather than rearranging itself every few seconds. Nodes can be dragged.
 The same data as the network map in table form, sortable, showing source,
 destination, port, protocol, rate, and status. Easier than the graph when you
 want to read exact numbers or find one specific address.
+
+### What These Two Draw Under Load
+
+An attack can involve more senders than any screen can usefully show, and both
+views redraw continuously. Each one therefore draws the busiest flows rather
+than all of them, and says so in its header when it has left anything out.
+
+How many that is depends on the size of the panel, so a large display shows
+proportionally more than a laptop rather than both being held to the same
+budget. Flows are combined per source and destination before ranking, so an
+address spread across many ports is judged on its total rather than on whichever
+single flow happened to be largest.
+
+If you need an address that is not shown, the Traffic table sorts, and the
+Event Log holds every address that was actually actioned.
 
 ## Interfaces
 

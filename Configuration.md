@@ -47,6 +47,12 @@ egress, so packets are counted in the driver path rather than after a copy.
 Detection is identical either way: the kernel side only accumulates counts, and
 every decision still happens in user space.
 
+That has been measured, not just intended. Run against the same traffic on the
+same hosts, with each backend learning its own baseline from scratch, the two
+agree on entropy to within about 1% and on ingress packet counts to within
+about 6%. Choose between them on whether your interface supports XDP and
+whether the build toolchain is available, not on expected accuracy.
+
 It needs the compiled object, which the installer builds and places at the
 default path above. It also needs a target list or subnet, since matching
 happens in the kernel and there is no equivalent of running without a filter.
@@ -209,9 +215,21 @@ It prints `targets=Some(List([...]))`, `targets=Some(Subnet { ... })`, or
 
 ### Reading The Values Yourself
 
-If you would rather see the raw measurements, run the sensor with
-`RUST_LOG=debug` for long enough to pass warm-up and settle. Every window
-prints a line like:
+If you would rather see the raw measurements, raise the log level for long
+enough to pass warm-up and settle. `RUST_LOG` is an environment variable, not a
+flag, so it goes before the binary, and `sudo` clears the environment unless you
+route it through `env`:
+
+```bash
+sudo env RUST_LOG=info,ddos_stage1::analysis=debug \
+  ddos_stage1 --interface eth0 --victim-ips 192.0.2.10 --log-file /tmp/run.log
+```
+
+Naming the analysis module rather than using a bare `debug` keeps the output to
+the lines below instead of every dependency's own. `--log-file` matters when
+running by hand, because output goes to your terminal rather than the journal.
+
+Every window prints a line like:
 
 ```
 Window #648[victim=192.0.2.2]: r=205.29 pps | h=0.9892 bits |

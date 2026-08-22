@@ -159,6 +159,26 @@ sudo systemctl start ddos-stage1
 
 Warm up takes 200 windows before detection resumes.
 
+Remove the file, not the directory. Without the directory the sensor still
+runs, but it cannot save anything, so every restart costs a full warm up with
+no enforcement during it. It says so once per attempt:
+
+```
+Persistence: failed to open '/var/lib/ddos_stage1/baselines.json.tmp' for
+writing: No such file or directory. Does the parent directory exist and is it
+writable?
+```
+
+Put it back with the ownership the service account needs:
+
+```bash
+sudo install -d -m 700 -o ddos-stage1 -g ddos-stage1 /var/lib/ddos_stage1
+```
+
+Removing the directory deliberately is occasionally useful, when you want two
+runs to learn independently rather than one inheriting the other's baseline.
+Restore it afterwards.
+
 `scripts/calibrate.py` reports this condition when it sees it, and
 `--clear-baseline` does the wipe as part of applying new values:
 

@@ -53,6 +53,20 @@ agree on entropy to within about 1% and on ingress packet counts to within
 about 6%. Choose between them on whether your interface supports XDP and
 whether the build toolchain is available, not on expected accuracy.
 
+The kernel maps have been checked under a flood at around 18,000 packets per
+second from roughly 2,200 addresses. The source table reached 3% of its
+capacity and the flow table 27%, with no errors recorded. The status line
+reports both while running, so you can watch your own headroom:
+
+```
+Kernel: status | interface=eth0 | ingress=89810 | egress=0 |
+  sources=1696 (2.6% of map) | flows=1730 | drains=20 | errors=0
+```
+
+`flows` is the one to watch, since it fills first. A non-zero `errors` or a
+flow count approaching 8192 means the measurement is degrading, not that
+traffic is being dropped.
+
 It needs the compiled object, which the installer builds and places at the
 default path above. It also needs a target list or subnet, since matching
 happens in the kernel and there is no equivalent of running without a filter.

@@ -34,8 +34,62 @@ sudo systemctl restart ddos-stage1
 | `--entropy-min-packets <N>` | 100 | Packets a window needs before its entropy may raise an anomaly |
 | `--capture-mode <MODE>` | pcap | `pcap` or `kernel`. See below |
 | `--bpf-object <PATH>` | `/usr/local/lib/ddos_stage1/ddos-stage1.o` | Compiled programs, for the kernel backend |
+| `--max-sources <N>` | 65536 | Source addresses tracked per window, kernel backend |
+| `--max-flows <N>` | 8192 | Flows tracked per window, both backends |
+| `--max-protected-hosts <N>` | 256 | Protected hosts, kernel backend |
 | `--no-filter` | off | Capture everything, for testing only |
 | `--log-file <PATH>` | none | Also write logs to a file |
+
+### Sizing For Your Network
+
+The kernel backend's tables have defaults suited to a modest gateway. They are
+not fixed limits, and raising them does not need the object rebuilt:
+
+| Flag | Default | Bounds |
+|-|-|-|
+| `--max-sources` | 65536 | Distinct source addresses tracked per window |
+| `--max-flows` | 8192 | Distinct flows tracked per window |
+| `--max-protected-hosts` | 256 | Hosts you are protecting |
+
+Raise them if any of the following applies.
+
+**You protect more than 256 hosts.** This one is a hard stop rather than a
+degradation, so size it to your host count with room to grow.
+
+**Your gateway carries more concurrent flows than the default.** This is the
+table that fills first, because a source reaching several destination ports
+takes one entry per port here and one entry in total in the source table. A
+flood from 2,200 addresses filled 27% of the default.
+
+**You have memory to spare and want accuracy under a wider flood.** Per CPU
+tables hold one value per core, so the cost scales with core count. The sensor
+prints its own estimate at startup:
+
+```
+Kernel: map sizes | sources=65536 | flows=8192 | protected hosts=256 |
+  locked memory ~7 MiB
+```
+
+Watch the occupancy while running. `flows` approaching its limit, or a non-zero
+`errors`, means the measurement is degrading:
+
+```
+Kernel: status | interface=eth0 | ingress=89810 | egress=0 |
+  sources=1696 (2.6% of map) | flows=1730 | drains=20 | errors=0
+```
+
+Nothing is dropped when a table fills. The sensor stops tracking addresses or
+flows it has not seen before in that window, so existing ones keep counting and
+the entropy figure is computed from a partial picture. Enforcement continues.
+
+`--max-flows` also sizes the libpcap backend's flow table, so the two backends
+stay comparable. `--max-sources` and `--max-protected-hosts` apply only to the
+kernel backend, since libpcap has no equivalent structure.
+
+Raising `--max-sources` does not make the sensor immune to a flood that forges
+a new source address per packet. It buys a larger sample before the histogram
+truncates, which is worth having, but the underlying limitation is covered in
+the project's detection notes.
 
 ### Choosing a Capture Backend
 
@@ -54,18 +108,9 @@ about 6%. Choose between them on whether your interface supports XDP and
 whether the build toolchain is available, not on expected accuracy.
 
 The kernel maps have been checked under a flood at around 18,000 packets per
-second from roughly 2,200 addresses. The source table reached 3% of its
-capacity and the flow table 27%, with no errors recorded. The status line
-reports both while running, so you can watch your own headroom:
-
-```
-Kernel: status | interface=eth0 | ingress=89810 | egress=0 |
-  sources=1696 (2.6% of map) | flows=1730 | drains=20 | errors=0
-```
-
-`flows` is the one to watch, since it fills first. A non-zero `errors` or a
-flow count approaching 8192 means the measurement is degrading, not that
-traffic is being dropped.
+second from roughly 2,200 addresses: the source table reached 3% of its
+capacity and the flow table 27%, with no errors recorded. See
+[Sizing For Your Network](#sizing-for-your-network) above for raising them.
 
 It needs the compiled object, which the installer builds and places at the
 default path above. It also needs a target list or subnet, since matching

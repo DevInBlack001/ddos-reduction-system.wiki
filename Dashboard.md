@@ -178,12 +178,15 @@ active sessions.
 
 ## Incident Response
 
-Generates a PDF report covering the period you select: charts, the network
-topology, enforcement actions taken, and affected hosts.
+Generates a PDF report for a time window you choose (the last hour, six
+hours, a day, or a week): traffic volume by classification per window, packet
+rate and entropy against the current baseline, a plain summary of what
+happened during the window, the classification breakdown, the busiest sources
+and targets, and any addresses currently blocked.
 
-Diagrams are drawn on the server as vector graphics rather than uploaded from
-the browser, so they stay sharp at any zoom and the server never renders an
-image it was handed.
+The report is built entirely from what the server already has on hand, the
+stored event log and the live block list, so nothing is uploaded from the
+browser to generate it.
 
 All timestamps in the report are UTC.
 

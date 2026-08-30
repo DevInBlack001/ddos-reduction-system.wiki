@@ -62,10 +62,20 @@ Each window is labelled:
 | Normal | Traffic consistent with the learned baseline |
 | Flash Crowd | A genuine surge, high volume but well distributed |
 | DDoS | High volume and concentrated |
+| Anomalous | Doesn't look like an attack, but doesn't look like anything the model has seen either |
 
-The distinction between the middle and last rows is the point of the project. A
+The distinction between the middle two rows is the point of the project. A
 flash crowd has many sources sending moderately. An attack has few sources
 sending heavily. Volume alone cannot tell them apart.
+
+Anomalous comes from a second model, an Isolation Forest, running
+alongside the classifier on every window. It answers a different
+question: not what class does this traffic look like, but does it look
+like anything the training data contained at all. A window the
+classifier reads as Normal or Flash Crowd, but that looks unlike
+anything either model was shown, is relabelled Anomalous for display and
+logging. It does not drive blocking or rate limiting on its own; it is a
+flag for a human to look at, not an enforcement decision.
 
 ### Egress View
 
@@ -83,7 +93,9 @@ port, protocol, and enforcement status.
 The filter narrows to Normal, Flash Crowd, or DDoS. A flow's classification is
 its *destination's* classification, since the classifier scores traffic per
 protected host rather than per individual flow. Flows toward a host with no
-metrics yet stay unclassified and appear only under All.
+metrics yet stay unclassified and appear only under All. An Anomalous
+destination shows its own badge here too, though it has no dedicated
+filter button; it appears under All.
 
 Each row has actions to block, rate limit, or whitelist that source
 immediately.

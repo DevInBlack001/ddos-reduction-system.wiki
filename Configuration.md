@@ -30,6 +30,7 @@ sudo systemctl restart ddos-stage1
 | `--entropy-sigma-floor <F>` | 0.05 | Smallest entropy deviation used for the boundary |
 | `--entropy-sigma-ceiling <F>` | 0.15 | Largest, so the boundary cannot drift too wide |
 | `--rate-sigma-floor <F>` | 50.0 | The same floor for the rate, in pps |
+| `--max-baseline-freeze-windows <N>` | 400 | Consecutive frozen windows before current traffic is accepted as the new baseline (1.2.0+) |
 | `--distributed-dominance <F>` | 0.40 | Below this share from one source, traffic is too spread out to be a flood |
 | `--entropy-min-packets <N>` | 100 | Packets a window needs before its entropy may raise an anomaly |
 | `--capture-mode <MODE>` | pcap | `pcap` or `kernel`. See below |
@@ -415,8 +416,20 @@ To capture labelled data for retraining the classifier:
 ```
 
 Labels are 0 for normal, 1 for flash crowd, 2 for DDoS. In this mode every post
-warm up window is written to the CSV, not just the anomalous ones. Run one
-session per traffic class, then train with `stage2/train.py`.
+warm up window is written to the CSV, not just the anomalous ones. Run at
+least two independent sessions per traffic class (kill and restart the
+sensor between them, a single process flipping labels shares one
+baseline draw across all of them), then train with `bash scripts/train.sh`,
+which prompts for the CSV and trains the RandomForest, the Isolation
+Forest, or both (`stage2/train.py` and `stage2/train_isolation_forest.py`
+directly, if you want to run one without the prompts).
+
+Traffic generator timing matters as much as the labels. A load tool that
+paces every request on a fixed interval, or a flood tool run unpaced,
+produces almost no window to window variation in the smoothed rate,
+which teaches the model "this traffic is mechanically regular" instead
+of the class signature you actually want captured. Randomise wait times
+and vary the active source count over the session.
 
 ## Enforcement Tuning
 

@@ -89,20 +89,30 @@ first run.
 ### What It Does
 
 1. Installs system packages
-2. Installs the Rust toolchain into `~/.cargo` if absent
-3. Compiles Stage 1 and installs it to `/usr/local/bin/ddos_stage1`
-4. Creates the Python virtual environment and installs dependencies
-5. Generates a self signed TLS certificate in `/etc/ddos_stage2/tls`
-6. Writes systemd units for both services
+2. Installs the Rust toolchain into the invoking user's own `~/.cargo`, not
+   root's, and builds Stage 1 as that user rather than as root
+3. Installs the built binary to `/usr/local/bin/ddos_stage1`
+4. Copies Stage 2's code and creates its Python virtual environment under
+   `/opt/flod/stage2`, root owned, not left in the checkout: the account
+   that ran `git clone` should not be able to modify the code or the venv
+   the root owned service later trusts and executes
+5. Creates `/var/lib/flod`, also root owned, for the database, the trained
+   models, and Stage 2's JSON configuration
+6. Generates a self signed TLS certificate in `/etc/ddos_stage2/tls`
+7. Writes systemd units for both services
+
+The checkout itself is left as source only after this. Stage 2 runs from
+`/opt/flod/stage2`, never from the directory you cloned into.
 
 ## Create the Administrator Account
 
 There is no default password. The account must be created before the dashboard
-will let anyone in:
+will let anyone in. `install.sh` already does this as its last step, but to
+do it again later, run it the same way the installer does, against the
+installed copy, not the checkout:
 
 ```bash
-cd stage2
-sudo venv/bin/python3 setup_admin.py
+sudo DB_PATH=/var/lib/flod/stage2.db /opt/flod/stage2/venv/bin/python3 /opt/flod/stage2/setup_admin.py
 ```
 
 It prompts for a username and password, and will generate a strong password if
@@ -188,19 +198,27 @@ covers the options.
 sudo bash scripts/update.sh
 ```
 
-Rebuilds Stage 1, updates Python dependencies, migrates the database, and
-restarts both services.
+Rebuilds Stage 1, copies the updated Stage 2 code into `/opt/flod/stage2`,
+updates Python dependencies there, migrates the database, and restarts
+both services. Runtime state, the database, the whitelist, the target
+list, and the saved configuration, lives in `/var/lib/flod`, separate
+from the code, so re-running the installer or the updater does not touch
+your accounts or history.
 
-If you deploy by copying the source tree to another location, exclude the
-runtime state. The database, the whitelist, the target list, and the saved
-configuration all live in `stage2/` alongside the code, and overwriting them
-with a development copy will replace your accounts and history:
+If you sync your own checkout to the machine before running the
+installer or updater (rather than cloning directly on it), exclude your
+local build artifacts and virtual environment so they are not copied
+somewhere they do not belong:
 
 ```bash
 rsync -avh --exclude="venv" --exclude="target" --exclude=".git" \
       --exclude="*.db*" --exclude="*.log" --exclude="__pycache__" \
-      ddos-reduction-system /opt/
+      ddos-reduction-system user@host:~/
 ```
+
+That copies source only. The installer or updater still does the real
+work of putting Stage 2 into `/opt/flod/stage2` and its state into
+`/var/lib/flod` on the target machine.
 
 ## Uninstalling
 

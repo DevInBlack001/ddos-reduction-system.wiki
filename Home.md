@@ -31,7 +31,10 @@ periodically so the dashboard stays current.
 **Stage 2** is a Python service. It receives those feature vectors, runs a
 Random Forest classifier to decide whether the window is normal traffic, a
 flash crowd, or an attack, and issues kernel level enforcement through ipset
-and iptables. It also serves the web dashboard.
+and iptables. A second model, an Isolation Forest, runs alongside it on
+every window, flagging traffic unlike anything either model has learned
+as a separate Anomalous state rather than driving enforcement itself. It
+also serves the web dashboard.
 
 The split matters: Stage 1 is on the packet path and must stay fast, so it does
 only arithmetic. Stage 2 does the expensive work and is never in the way of a
@@ -46,16 +49,20 @@ and concentrated, arriving from a bounded set of real addresses. SYN, UDP, and
 ICMP floods qualify, as does reflected and amplified traffic returning from a
 finite set of reflectors.
 
-Two things are explicitly out of scope:
-
-**Randomized source spoofing.** Forging a new source address for every packet
-inverts the signal the detector looks for. Entropy goes up instead of down.
-Closing this needs features the current pipeline does not extract.
+One thing is explicitly out of scope, one is partially addressed:
 
 **Application layer attacks.** No request content is parsed, so low and slow
 request floods, connection exhaustion such as Slowloris, and anything that
 looks ordinary per packet but is malicious per request are outside what a
 header only feature set can see.
+
+**Randomized source spoofing.** Forging a new source address for every packet
+raises entropy instead of lowering it, inverting the signal the address based
+features look for. Source port entropy, TTL variance, and TCP SYN fingerprint
+diversity (1.2.0 and later) are invariant under address forgery and close
+this detection blind spot, but detecting a spoofed flood is a narrower
+problem than stopping one: blocking a forged address still punishes whoever
+really owns it. Safe enforcement against this class remains open.
 
 ## Which Version Are You Running?
 
@@ -69,7 +76,10 @@ following the wrong pages will waste your time.
 
 **1.x** adds a second capture backend that runs in the kernel using XDP and TC,
 selected with `--capture-mode`, along with tuning flags for the detection
-boundaries. Everything from 0.x still works and remains the default.
+boundaries. Everything from 0.x still works and remains the default. From
+1.2.0, also adds source port entropy, TTL variance, and TCP SYN fingerprint
+diversity to the feature set and a second model, an Isolation Forest, for
+the new Anomalous state described in the [Dashboard Guide](Dashboard).
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 

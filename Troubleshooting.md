@@ -148,8 +148,15 @@ update the baseline, which is what stops a slow attacker from teaching the
 sensor that a flood is normal. When every window is flagged, that same
 protection means the average is stuck.
 
-It will not resolve on its own. Wipe the learned baseline so it relearns at the
-current level:
+From 1.2.0, this resolves on its own, just not quickly: past
+`--max-baseline-freeze-windows` (default 400) consecutive frozen windows,
+the current traffic is accepted as the new baseline regardless, logged as
+`baseline was frozen for N consecutive windows... accepting current
+traffic as the new baseline`. Detection is not weakened while it waits;
+every anomalous window is still flagged and reported the whole time, only
+the baseline's own learning pauses. If you would rather not wait, or you
+are on an earlier version, wipe the learned baseline so it relearns at the
+current level immediately:
 
 ```bash
 sudo systemctl stop ddos-stage1

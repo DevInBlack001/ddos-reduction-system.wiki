@@ -321,6 +321,35 @@ That is expected.
 If nothing updates at all, Stage 2 has probably lost the socket. Check the
 journal and restart Stage 2 first, then Stage 1.
 
+## Auto Labeling Always Reports Zero Rows
+
+`journalctl -u ddos-stage2-auto-label` showing "Auto-labeled 0 row(s)" on
+every run, even with a full `anomalous_capture.csv`, is usually not a
+bug. Two independent gates both have to clear, and either one alone
+explains a zero:
+
+**Row age.** `AUTO_LABEL_DELAY_HOURS` defaults to 24. A row captured this
+morning stays ineligible until this time tomorrow, regardless of
+anything else.
+
+**Model freshness.** Every model scoring a row must have been trained
+after that row was captured. If you have never run a retrain, or your
+last one predates your current traffic, nothing captured since then can
+clear this check until the next retrain. See
+[Automatic Labeling](Configuration#automatic-labeling) for
+`--training-csv` and `--retrain-interval`. Confirm with:
+
+```bash
+ls -la /var/lib/flod/*.joblib
+```
+
+If a row is old enough and every model postdates it but you still see
+zero, check for degenerate rows: a window with `entropy`, `proto_ratio`,
+`dominant_ip_ratio`, `source_port_entropy`, `ttl_variance`, and
+`fingerprint_diversity` all reading exactly `0.0` is refused regardless
+of confidence or agreement. That is by design: a zero-traffic window
+carries no evidence for any class.
+
 ## Records Are Missing from the Event Log
 
 If the journal shows enforcement happening but the log page does not list it,

@@ -79,7 +79,10 @@ selected with `--capture-mode`, along with tuning flags for the detection
 boundaries. Everything from 0.x still works and remains the default. From
 1.2.0, also adds source port entropy, TTL variance, and TCP SYN fingerprint
 diversity to the feature set and a second model, an Isolation Forest, for
-the new Anomalous state described in the [Dashboard Guide](Dashboard).
+the new Anomalous state described in the [Dashboard Guide](Dashboard). From
+1.3.0, passively captured traffic gets labeled and folded into training
+data automatically once two independently trained models agree on it
+confidently, covered in [Configuration](Configuration#automatic-labeling).
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 

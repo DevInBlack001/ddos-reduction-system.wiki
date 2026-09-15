@@ -431,6 +431,61 @@ which teaches the model "this traffic is mechanically regular" instead
 of the class signature you actually want captured. Randomise wait times
 and vary the active source count over the session.
 
+### Automatic Labeling
+
+Since 1.3.0. Manual labeling above needs a person running a deliberate
+capture session. Most traffic captured passively during normal operation,
+Isolation Forest flagged windows and windows seen before any RandomForest
+exists on a fresh deployment, has no path to labeled training data
+otherwise. `stage2/auto_label.py`, run periodically by
+`ddos-stage2-auto-label.timer`, closes that gap without trusting a model's
+opinion of itself.
+
+A captured row is only auto-labeled once:
+
+- The RandomForest and an independently trained second model
+  (`HistGradientBoostingClassifier`) agree on the same class.
+- Both clear a confidence threshold on it.
+- Both were trained after the row was captured. A model that has not
+  changed since a row was captured cannot confirm its own blind spot,
+  even with a second opinion agreeing.
+- The row is not a degenerate, all-zero-traffic window. A window with no
+  measurable signal in any of its shape features is not evidence for any
+  class, whatever a model reports.
+
+Anything that does not clear every check stays exactly where it is, for
+the next run or for a person to review by hand, the same as it works
+today. Staged rows land in `auto_labeled_capture.csv` for review first.
+Merge them into your training CSV yourself once you are satisfied,
+following the same clean rule as a manual capture above.
+
+Enable the timer and its interval at install or update time:
+
+```bash
+sudo bash scripts/update.sh --auto-label-interval 1h
+```
+
+A row's age also gates it, independent of model freshness, set with
+`AUTO_LABEL_DELAY_HOURS` (default 24) as an environment override on the
+service. A model retrained five minutes ago does not make a row captured
+four minutes ago trustworthy; give it time to be a genuine second look.
+
+**Keeping both models fresh.** The freshness check above means a model
+that never changes eventually blocks every row permanently, since every
+future capture postdates it. `--training-csv` at install or update time
+installs a second timer that retrains the RandomForest, the Isolation
+Forest, and the second model together against the CSV you name, on
+`--retrain-interval` (default 7 days):
+
+```bash
+sudo bash scripts/update.sh --training-csv /path/to/training_data.csv --retrain-interval 7d
+```
+
+No default path is guessed. Point it at whatever CSV you already
+maintain by hand; the retrain job does not need or use the passively
+captured, unlabeled rows this whole feature exists to eventually
+produce, only your own reviewed and merged training data.
+
 ## Enforcement Tuning
 
 These live in `stage2/enforcement_config.json` and are editable from the
@@ -546,6 +601,9 @@ with enforcement.
 | `/etc/ddos_stage1/tuning.env` | Measured tuning, written by `calibrate.py` |
 | `/run/ddos_stage1/stage1.sock` | IPC socket |
 | `/etc/ddos_stage2/tls/` | Certificate and key |
+| `/var/lib/flod/anomalous_capture.csv` | Isolation Forest flagged windows, awaiting review or auto-labeling |
+| `/var/lib/flod/pretraining_capture.csv` | Windows captured before any RandomForest exists on this deployment |
+| `/var/lib/flod/auto_labeled_capture.csv` | Auto-labeled rows, staged for you to merge into training data |
 
 The files holding credentials or secrets are owner only. They protect against
 other local accounts, not against root, and both services run as root.

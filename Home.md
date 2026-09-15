@@ -109,8 +109,9 @@ first and report privately.
 
 ## A Note on Scope
 
-This is a capstone project built as a learning exercise in network security,
-statistical detection, and systems programming. It is a working system, and it
+This is a personal, open source project built as a learning exercise in
+network security, statistical detection, and systems programming. It is a
+working system, and it
 does what this wiki describes, but it has not been through the kind of
 adversarial testing a production security product needs. Deploy it on a lab
 network or somewhere you can afford to have it be wrong.

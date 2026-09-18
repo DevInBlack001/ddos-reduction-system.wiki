@@ -143,9 +143,10 @@ warn on first connect. That is expected. Click through, or replace
 `/etc/ddos_stage2/tls/cert.pem` and `key.pem` with a certificate issued for
 that host.
 
-If no certificate exists, the console falls back to plain HTTP and logs a
-warning. Credentials and session cookies then travel unencrypted, so do not run
-that way on a network you do not control.
+If no certificate exists, Stage 2 refuses to start rather than fall back to
+plain HTTP, since credentials and session cookies would otherwise travel
+unencrypted. Setting `FLOD_ALLOW_INSECURE_HTTP=1` opts back into plain HTTP
+explicitly, for a trusted lab network or local testing only.
 
 ## Verify It Is Working
 

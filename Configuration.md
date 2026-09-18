@@ -457,7 +457,13 @@ Anything that does not clear every check stays exactly where it is, for
 the next run or for a person to review by hand, the same as it works
 today. Staged rows land in `auto_labeled_capture.csv` for review first.
 Merge them into your training CSV yourself once you are satisfied,
-following the same clean rule as a manual capture above.
+following the same clean rule as a manual capture above, or from the
+dashboard's Auto Label page: a completed run with rows to review shows
+up there as a timestamped alert, with a matching badge on every other
+page's sidebar. Merge and Discard buttons there do the same thing this
+section describes, from a browser instead of a terminal. Merge needs
+`TRAINING_CSV_PATH` set, the same value `--training-csv` below sets for
+you; without it, Merge is disabled on the page and Discard still works.
 
 Enable the timer and its interval at install or update time:
 

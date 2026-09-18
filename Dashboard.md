@@ -178,6 +178,20 @@ Discord webhook and email configuration, with a test button for each.
 The stored app password is never sent back to the browser. The field shows
 whether one is set, and typing a new value replaces it.
 
+## Auto Label
+
+Since 1.3.0. Every completed confidence-gated labeling run with rows to
+review shows up here as a timestamped alert, with the count also badged
+on every other page's sidebar. A table below shows the actual staged
+rows.
+
+Merge appends every staged row into the configured training CSV and
+clears the queue; Discard clears it without merging anything. Both act
+on the whole staged file at once, not a selection, since every pending
+alert points at the same shared queue. See
+[Configuration](Configuration#automatic-labeling) for `TRAINING_CSV_PATH`,
+required for Merge to be available at all.
+
 ## Users
 
 Add accounts, change passwords, remove accounts.

@@ -186,7 +186,10 @@ on every other page's sidebar. A table below shows the actual staged
 rows.
 
 Merge appends every staged row into the configured training CSV and
-clears the queue; Discard clears it without merging anything. Both act
+clears the queue; Discard clears it without merging anything. The staged rows
+are shown 500 to a page (since 1.6.0), with Previous and Next buttons under
+the table and a "Rows 1 to 500 of N" line. Paging changes only what is
+displayed, and Merge and Discard still apply to every staged row. Both act
 on the whole staged file at once, not a selection, since every pending
 alert points at the same shared queue. See
 [Configuration](Configuration#automatic-labeling) for `TRAINING_CSV_PATH`,

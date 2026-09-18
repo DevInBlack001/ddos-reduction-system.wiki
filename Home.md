@@ -83,6 +83,9 @@ the new Anomalous state described in the [Dashboard Guide](Dashboard). From
 1.3.0, passively captured traffic gets labeled and folded into training
 data automatically once two independently trained models agree on it
 confidently, covered in [Configuration](Configuration#automatic-labeling).
+1.4.0 added a dashboard page for reviewing what was labeled. 1.5.0 gave
+DDoS windows their own capture file, so the loop grows Normal, Flash Crowd,
+and DDoS.
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 

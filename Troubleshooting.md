@@ -343,12 +343,50 @@ clear this check until the next retrain. See
 ls -la /var/lib/flod/*.joblib
 ```
 
+**Confidence.** Both models must reach `AUTO_LABEL_CONFIDENCE_THRESHOLD`
+(default 0.90) on the same class. A Random Forest limited to a shallow depth
+often tops out below that on real attack traffic even when it names the right
+class every time, so a run can stage a small share of a file whose rows are
+all correctly detected. Compare how many rows the two models call the same
+class with how many clear the threshold before treating a low count as a
+fault. Running once with `AUTO_LABEL_CONFIDENCE_THRESHOLD=0.80` shows the
+difference.
+
 If a row is old enough and every model postdates it but you still see
 zero, check for degenerate rows: a window with `entropy`, `proto_ratio`,
 `dominant_ip_ratio`, `source_port_entropy`, `ttl_variance`, and
 `fingerprint_diversity` all reading exactly `0.0` is refused regardless
 of confidence or agreement. That is by design: a zero-traffic window
 carries no evidence for any class.
+
+## Merge Is Unavailable on the Auto Label Page
+
+The page says "No training CSV is configured (`TRAINING_CSV_PATH`), so Merge
+is unavailable." The setting lives in the `ddos-stage2` service unit, and
+`update.sh` rebuilds that unit every time it runs, writing the path only when
+`--training-csv` is given. A plain `update.sh` removes it. Rerun with the flag
+to turn Merge back on:
+
+```bash
+sudo bash scripts/update.sh --training-csv /path/to/training_data.csv
+```
+
+The same file is where Merge appends and what the retrain timer trains on.
+Discard works either way.
+
+## The Isolation Forest Flags Almost Every Window
+
+Nearly every window reads `Anomalous`, including plainly ordinary traffic,
+even right after a retrain. Check whether the corpus you trained on was
+captured under the same sigma floors the sensor runs now. Compare `sigma_h`
+and `sigma_r` in the training CSV with the values in
+`/var/lib/flod/anomalous_capture.csv`: a corpus with `sigma_h` near 0.05 and
+`sigma_r` pinned at one value, against captures with `sigma_h` at your current
+entropy floor, explains it. The Random Forest ignores those two columns and
+keeps classifying correctly, and the `Anomalous` label never drives
+enforcement, so nothing is being blocked wrongly. Recapture under the current
+floors, or train the Isolation Forest on rows from this deployment, and see
+[Configuration](Configuration#automatic-labeling).
 
 ## Records Are Missing from the Event Log
 

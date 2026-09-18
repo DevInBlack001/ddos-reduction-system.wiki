@@ -435,9 +435,9 @@ and vary the active source count over the session.
 
 Since 1.3.0. Manual labeling above needs a person running a deliberate
 capture session. Most traffic captured passively during normal operation,
-Isolation Forest flagged windows and windows seen before any RandomForest
-exists on a fresh deployment, has no path to labeled training data
-otherwise. `stage2/auto_label.py`, run periodically by
+Isolation Forest flagged windows, windows seen before any RandomForest
+exists on a fresh deployment, and, since 1.5.0, windows the RandomForest
+confidently calls DDoS, has no path to labeled training data otherwise. `stage2/auto_label.py`, run periodically by
 `ddos-stage2-auto-label.timer`, closes that gap without trusting a model's
 opinion of itself.
 
@@ -491,6 +491,27 @@ No default path is guessed. Point it at whatever CSV you already
 maintain by hand; the retrain job does not need or use the passively
 captured, unlabeled rows this whole feature exists to eventually
 produce, only your own reviewed and merged training data.
+
+The same `--training-csv` value is also the file the dashboard's Merge button
+appends to, so a merge lands in the data the next retrain reads. Point it at a
+file you are prepared to grow. `update.sh` rewrites the service unit on every
+run and sets the path only when the flag is present, so running it without
+`--training-csv` turns Merge off until you pass the flag again.
+
+**Capture under the tuning you deploy.** The Isolation Forest fits on every
+feature column, including the sensor's learned standard deviations (`sigma_h`
+and `sigma_r`), which depend on the sigma floors in
+`/etc/ddos_stage1/tuning.env`. Rows captured under different floors than the
+ones a model was trained on sit in a range it never saw. Run
+`scripts/calibrate.py` first and leave the floors alone for the whole capture.
+Do not pool rows from a gateway with an older corpus without comparing those
+two columns first.
+
+**How confident is confident.** The threshold is `AUTO_LABEL_CONFIDENCE_THRESHOLD`
+(default 0.90). A shallow Random Forest cannot report high probabilities on
+some traffic shapes, so at a depth of 3 a large share of genuine DDoS windows
+sit just under it. If runs stage far fewer DDoS rows than the capture file
+suggests, see [Troubleshooting](Troubleshooting#auto-labeling-always-reports-zero-rows).
 
 ## Enforcement Tuning
 
@@ -609,6 +630,7 @@ with enforcement.
 | `/etc/ddos_stage2/tls/` | Certificate and key |
 | `/var/lib/flod/anomalous_capture.csv` | Isolation Forest flagged windows, awaiting review or auto-labeling |
 | `/var/lib/flod/pretraining_capture.csv` | Windows captured before any RandomForest exists on this deployment |
+| `/var/lib/flod/ddos_capture.csv` | Windows the RandomForest confidently calls DDoS, awaiting auto-labeling (since 1.5.0) |
 | `/var/lib/flod/auto_labeled_capture.csv` | Auto-labeled rows, staged for you to merge into training data |
 
 The files holding credentials or secrets are owner only. They protect against

@@ -345,7 +345,7 @@ ls -la /var/lib/flod/*.joblib
 
 **Confidence.** Both models must reach `AUTO_LABEL_CONFIDENCE_THRESHOLD`
 (default 0.90) on the same class. A Random Forest limited to a shallow depth
-often tops out below that on real attack traffic even when it names the right
+often tops out below that on generated attack traffic even when it names the right
 class every time, so a run can stage a small share of a file whose rows are
 all correctly detected. Compare how many rows the two models call the same
 class with how many clear the threshold before treating a low count as a

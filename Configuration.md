@@ -504,7 +504,7 @@ and `sigma_r`), which depend on the sigma floors in
 `/etc/ddos_stage1/tuning.env`. Rows captured under different floors than the
 ones a model was trained on sit in a range it never saw. Run
 `scripts/calibrate.py` first and leave the floors alone for the whole capture.
-Do not pool rows from a gateway with an older corpus without comparing those
+Do not pool rows from a gateway with an older training set without comparing those
 two columns first.
 
 **How confident is confident.** The threshold is `AUTO_LABEL_CONFIDENCE_THRESHOLD`
@@ -513,7 +513,7 @@ some traffic shapes, so at a depth of 3 a large share of genuine DDoS windows
 sit just under it. Since 1.6.1 `train.py` measures, for every tree depth, how
 often the model's correct answers on held-out sessions reach the threshold, and
 among the depths that tie on accuracy it prefers the one that reaches it more
-often (depth 6 on the lab corpus, where depth 3 was chosen before). If runs
+often (depth 6 on the lab training set, where depth 3 was chosen before). If runs
 stage far fewer DDoS rows than the capture file suggests, see
 [Troubleshooting](Troubleshooting#auto-labeling-always-reports-zero-rows).
 

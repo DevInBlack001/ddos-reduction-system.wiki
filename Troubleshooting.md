@@ -436,16 +436,16 @@ Discard works either way.
 ## The Isolation Forest Flags Almost Every Window
 
 Nearly every window reads `Anomalous`, including plainly ordinary traffic,
-even right after a retrain. Check whether the corpus you trained on was
+even right after a retrain. Check whether the training set you trained on was
 captured under the same sigma floors the sensor runs now. Compare `sigma_h`
 and `sigma_r` in the training CSV with the values in
-`/var/lib/flod/anomalous_capture.csv`: a corpus with `sigma_h` near 0.05 and
+`/var/lib/flod/anomalous_capture.csv`: a training set with `sigma_h` near 0.05 and
 `sigma_r` pinned at one value, against captures with `sigma_h` at your current
 entropy floor, explains it. The Random Forest ignores those two columns and
 keeps classifying correctly, and the `Anomalous` label never drives
 enforcement, so nothing is being blocked wrongly. Recapture under the current
 floors, or train the Isolation Forest on rows from this deployment, and see
-[Configuration](Configuration#automatic-labeling). Once the corpus and the
+[Configuration](Configuration#automatic-labeling). Once the training set and the
 floors agree the flag rate falls: in the lab it was 0.3% to 1.2% of Normal
 windows and 0.0% to 1.7% of Flash Crowd windows under the deployed tuning.
 

@@ -85,7 +85,11 @@ data automatically once two independently trained models agree on it
 confidently, covered in [Configuration](Configuration#automatic-labeling).
 1.4.0 added a dashboard page for reviewing what was labeled. 1.5.0 gave
 DDoS windows their own capture file, so the loop grows Normal, Flash Crowd,
-and DDoS.
+and DDoS. 1.6.0 added paging to that review page. 1.6.1 stops Stage 2 from
+waiting on the auto-label job, limits enforcement to the flows of the host under
+attack, picks the Random Forest's tree depth by how often its answers clear the
+confidence threshold, and adds a live benchmark that compares the two capture
+backends, described in [Benchmarking](Benchmarking).
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 
@@ -94,6 +98,7 @@ and DDoS.
 | Requirements, install, first login | [Installation](Installation) | [Installation 0.x](Installation-0x) |
 | Sensor flags, enforcement tuning, alerts | [Configuration](Configuration) | [Configuration 0.x](Configuration-0x) |
 | When something is not working | [Troubleshooting](Troubleshooting) | [Troubleshooting 0.x](Troubleshooting-0x) |
+| Comparing the capture backends on your own hardware | [Benchmarking](Benchmarking) | Not available |
 | Every page in the web console | [Dashboard Guide](Dashboard) | [Dashboard Guide](Dashboard) |
 
 The dashboard is the same in both lines, so there is one page for it.

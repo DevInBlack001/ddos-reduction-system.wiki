@@ -510,8 +510,33 @@ two columns first.
 **How confident is confident.** The threshold is `AUTO_LABEL_CONFIDENCE_THRESHOLD`
 (default 0.90). A shallow Random Forest cannot report high probabilities on
 some traffic shapes, so at a depth of 3 a large share of genuine DDoS windows
-sit just under it. If runs stage far fewer DDoS rows than the capture file
-suggests, see [Troubleshooting](Troubleshooting#auto-labeling-always-reports-zero-rows).
+sit just under it. Since 1.6.1 `train.py` measures, for every tree depth, how
+often the model's correct answers on held-out sessions reach the threshold, and
+among the depths that tie on accuracy it prefers the one that reaches it more
+often (depth 6 on the lab corpus, where depth 3 was chosen before). If runs
+stage far fewer DDoS rows than the capture file suggests, see
+[Troubleshooting](Troubleshooting#auto-labeling-always-reports-zero-rows).
+
+**What the capture files hold.** `ddos_capture.csv` receives only windows the
+Random Forest called DDoS, and `anomalous_capture.csv` only windows the
+Isolation Forest flagged. Ordinary Normal and Flash Crowd windows go into
+neither, so a run stages mostly DDoS rows, and Normal and Flash Crowd rows have
+to come from your own captures. From 1.6.1 a window with no traffic at all is not
+written to the anomalous capture.
+
+**Stage 2 settings.** These are environment variables on the `ddos-stage2`
+service. `update.sh` rewrites the unit file on every run, so set them with
+`sudo systemctl edit ddos-stage2` (a drop-in survives updates) and restart the
+service.
+
+| Variable | Default | Meaning |
+|-|-|-|
+| `LATENCY_LOG_INTERVAL_SECS` | 30 | Seconds between the `Latency: summary` log lines (handoff, inference, enforcement, window to rule, time spent per window). 0 turns them off. |
+| `FLOD_SLOW_WINDOW_LOG_SECS` | 1.0 | A window that takes at least this long is logged with the time it spent in inference, the database, the flow snapshot and enforcement. |
+| `FLOD_FLOWS_MAX_AGE_SECS` | 30 | Enforcement ignores the sensor's flow snapshot when it is older than this. |
+| `FLOD_CAPTURE_PENDING_MAX_ROWS` | 5000 | Capture rows Stage 2 holds in memory while the auto-label job owns a capture file. Beyond this the oldest waiting rows are dropped. |
+
+These are starting points, not tuned values.
 
 ## Enforcement Tuning
 

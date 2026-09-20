@@ -321,6 +321,56 @@ That is expected.
 If nothing updates at all, Stage 2 has probably lost the socket. Check the
 journal and restart Stage 2 first, then Stage 1.
 
+## Stage 2 Falls Behind
+
+Verdicts and rate limits arrive seconds late, the sensor logs
+`IPC: write failed` (its socket to Stage 2 is full), or the dashboard lags an
+attack. Stage 2 handles windows one after another, so a single slow window
+delays every window behind it.
+
+Since 1.6.1 Stage 2 says where the time went. Search its log:
+
+```bash
+journalctl -u ddos-stage2 | grep -E "Handling one window took|Latency: summary" | tail
+```
+
+A `Handling one window took` line lists the seconds spent in inference, the
+database write, the flow snapshot and enforcement. The `Latency: summary` line
+adds a `busy` figure, the time Stage 2 spends handling each window after it
+arrives. A large `handoff` with a small `busy` means windows arrived late and
+Stage 2 was not the slow part.
+
+Two causes are known and fixed in 1.6.1: the auto-label job used to hold a
+capture file's lock through its whole scoring pass while Stage 2 waited on it,
+and enforcement used to act on every flow in the sensor's snapshot instead of the
+flows to the host under attack. If you are on an older release, update. One
+`IPC: write failed` per Stage 2 restart is normal, since the sensor cannot write
+while Stage 2 is down. If a slow window warning keeps appearing, keep the lines
+and see [Filing a Bug](#filing-a-bug).
+
+## A Benchmark Run Refuses to Start or Looks Wrong
+
+`scripts/benchmark_live.sh` stops before it starts in four cases, each with a
+message that says why:
+
+- **Another benchmark is running.** The driver holds a lock in its output
+  directory, and it also refuses while a benchmark sampler runs on the gateway.
+  Two drivers at once feed traffic into each other's phases and the first to
+  finish deletes the other's sampler files. If a run died without cleaning up, stop
+  the leftover sampler on the gateway with `pkill -f '[s]ystem_sampler.sh'`.
+- **The ingress interface is not idle.** With every generator stopped it must stay
+  under `IDLE_INGRESS_MAX_PPS` (300 packets a second). Something is still sending,
+  often a generator left by an interrupted session. Find it before retrying,
+  because calibration would learn that traffic as Normal.
+- **The egress interface has no address.** The gateway cannot forward to the
+  targets. Fix that first.
+- **The attack source count is outside its range.**
+
+A run that started can still be spoiled. Read the calibration section of its
+report before trusting the rest: floors far above your Normal traffic, or most
+windows flagged during calibration, mean something else was sending. See
+[Benchmarking](Benchmarking).
+
 ## Auto Labeling Always Reports Zero Rows
 
 `journalctl -u ddos-stage2-auto-label` showing "Auto-labeled 0 row(s)" on
@@ -357,7 +407,16 @@ zero, check for degenerate rows: a window with `entropy`, `proto_ratio`,
 `dominant_ip_ratio`, `source_port_entropy`, `ttl_variance`, and
 `fingerprint_diversity` all reading exactly `0.0` is refused regardless
 of confidence or agreement. That is by design: a zero-traffic window
-carries no evidence for any class.
+carries no evidence for any class. Before 1.6.1 these windows filled most of
+`anomalous_capture.csv` (36,000 of 50,000 rows in one lab gateway), which is why
+its queue looked full while nothing staged. They are no longer written.
+
+Every staged row can also be DDoS. `ddos_capture.csv` only receives windows the
+Random Forest called DDoS and `anomalous_capture.csv` only windows the Isolation
+Forest flagged, so ordinary traffic never reaches the labeling job in bulk. That
+is the design, not a fault. If you need Normal or Flash Crowd rows, capture them
+yourself following the clean rule in
+[Configuration](Configuration#automatic-labeling).
 
 ## Merge Is Unavailable on the Auto Label Page
 
@@ -386,7 +445,9 @@ entropy floor, explains it. The Random Forest ignores those two columns and
 keeps classifying correctly, and the `Anomalous` label never drives
 enforcement, so nothing is being blocked wrongly. Recapture under the current
 floors, or train the Isolation Forest on rows from this deployment, and see
-[Configuration](Configuration#automatic-labeling).
+[Configuration](Configuration#automatic-labeling). Once the corpus and the
+floors agree the flag rate falls: in the lab it was 0.3% to 1.2% of Normal
+windows and 0.0% to 1.7% of Flash Crowd windows under the deployed tuning.
 
 ## Records Are Missing from the Event Log
 

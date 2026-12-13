@@ -78,3 +78,19 @@ unknown.
 See [Troubleshooting](Troubleshooting#a-benchmark-run-refuses-to-start-or-looks-wrong).
 The usual causes are a generator left running by an interrupted session, two copies
 of the script running at once, and an egress interface that lost its address.
+
+## Zero-shot portability against CIC-DDoS2019
+
+The benchmark above measures backend performance on this project's own lab
+traffic. A separate question is whether the classifier generalizes to an
+attack it never saw, from a network it was never trained on. The portable
+feature set (1.9.0, `FLOD_FEATURE_SET=portable`) was scored zero-shot
+against CIC-DDoS2019, a public dataset: 99.4% (RandomForest) and 99.5%
+(GradientBoosting) of real attack traffic correctly flagged as not-Normal,
+on traffic the models had never seen in any form during training.
+
+This only tests Normal-vs-DDoS separability; CIC-DDoS2019 has no Flash
+Crowd class, so it does not test whether the models still leave a
+legitimate traffic surge alone on real external data. Full result and
+method in the repository's
+[benchmark-results.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/benchmark-results.md#cic-ddos2019-zero-shot-portability).

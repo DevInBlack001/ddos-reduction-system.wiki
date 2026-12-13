@@ -89,7 +89,11 @@ and DDoS. 1.6.0 added paging to that review page. 1.6.1 stops Stage 2 from
 waiting on the auto-label job, limits enforcement to the flows of the host under
 attack, picks the Random Forest's tree depth by how often its answers clear the
 confidence threshold, and adds a live benchmark that compares the two capture
-backends, described in [Benchmarking](Benchmarking).
+backends, described in [Benchmarking](Benchmarking). 1.9.0 adds a portable
+feature set (`FLOD_FEATURE_SET=portable`), baseline-relative instead of raw
+rate and entropy, and a zero-shot portability check against a public
+attack dataset the classifier never trained on, also in
+[Benchmarking](Benchmarking#zero-shot-portability-against-cic-ddos2019).
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 

@@ -83,13 +83,16 @@ of the script running at once, and an egress interface that lost its address.
 
 The benchmark above measures backend performance on this project's own lab
 traffic. A separate question is whether the classifier generalizes to an
-attack it never saw, from a network it was never trained on. The portable
-feature set (1.9.0, `FLOD_FEATURE_SET=portable`) was scored zero-shot
-against CIC-DDoS2019, a public dataset: 99.4% (RandomForest) and 99.5%
-(GradientBoosting) attack recall, on traffic the models had never seen
-in any form during training.
+attack it never saw, from a network it was never trained on. All three
+portable models (1.9.0, `FLOD_FEATURE_SET=portable`) were scored zero-shot
+against CIC-DDoS2019, a public dataset, on both sides of that question:
+attack recall of 100.0% (RandomForest), 100.0% (GradientBoosting), and
+30.5% (Isolation Forest), and a false positive rate against a separate
+replay of CIC-DDoS2019's own benign traffic of 0.6%, 1.4%, and 0.5%
+respectively, on traffic none of the three had ever seen in any form
+during training.
 
-This is attack recall, not accuracy. See the repository's
+This is attack recall and false positive rate, not accuracy. See the repository's
 [known-gaps.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md)
 for what this result does and does not establish. Full result, exclusion
 accounting, and method in the repository's

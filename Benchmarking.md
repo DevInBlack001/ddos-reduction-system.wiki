@@ -89,11 +89,8 @@ against CIC-DDoS2019, a public dataset: 99.4% (RandomForest) and 99.5%
 (GradientBoosting) attack recall, on traffic the models had never seen
 in any form during training.
 
-This is attack recall, not accuracy: no CIC-DDoS2019 benign traffic was
-replayed, only its attack traffic, so there is no external
-false-positive measurement yet. It also only tests Normal-vs-DDoS
-recall; CIC-DDoS2019 has no Flash Crowd class, so it does not test
-whether the models still leave a legitimate traffic surge alone on real
-external data. Full result, exclusion accounting, and method in the
-repository's
+This is attack recall, not accuracy. See the repository's
+[known-gaps.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md)
+for what this result does and does not establish. Full result, exclusion
+accounting, and method in the repository's
 [benchmark-results.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/benchmark-results.md#cic-ddos2019-zero-shot-portability).

@@ -8,8 +8,9 @@ An adaptive two stage Layer 4 volumetric DDoS mitigation gateway.
 
 Most DDoS mitigation uses fixed thresholds: block anything sending more than
 some hard coded number of packets per second. That fails in both directions.
-Your legitimate traffic spikes during a busy period and real users get blocked;
-an attacker stays just under the line and gets through.
+Your legitimate traffic spikes during a busy period and the people using
+your service get blocked; an attacker stays just under the line and gets
+through.
 
 FLOD learns what your normal traffic looks like and moves its own detection
 boundaries to match. It distinguishes a DDoS flood from a flash crowd, a
@@ -61,8 +62,9 @@ raises entropy instead of lowering it, inverting the signal the address based
 features look for. Source port entropy, TTL variance, and TCP SYN fingerprint
 diversity (1.2.0 and later) are invariant under address forgery and close
 this detection blind spot, but detecting a spoofed flood is a narrower
-problem than stopping one: blocking a forged address still punishes whoever
-really owns it. Safe enforcement against this class remains open.
+problem than stopping one: blocking a forged address still blocks whoever
+really owns it while the attacker goes free. Safe enforcement against this
+class remains open.
 
 ## Which Version Are You Running?
 

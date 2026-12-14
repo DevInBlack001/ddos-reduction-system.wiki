@@ -200,7 +200,7 @@ sudo python3 scripts/calibrate.py --auto-debug --apply
 ```
 
 **Run it on traffic you know is normal.** It skips windows the sensor flagged,
-and the ten that follow each one, but it cannot tell a genuinely busy afternoon
+and the ten that follow each one, but it cannot tell an actually busy afternoon
 from a slow attack. It warns when more than a quarter of the sample was
 flagged, which means the sample is not peacetime and the numbers should not be
 trusted.
@@ -257,7 +257,7 @@ is well distributed legitimate traffic, not an attack. In one case, removing a
 single such host from a four target set took the other three from about a fifth
 of their windows flagged to none.
 
-If the gateway itself genuinely needs protecting, it needs its own baseline,
+If the gateway itself needs protecting, it needs its own baseline,
 which means its own sensor.
 
 If `--victim-ips` is present, `--victim-subnet` is ignored, so there is no need
@@ -393,7 +393,7 @@ ANOMALY window 14 | flags=0x02 | r=31.4 | h=0.0000 | dom_ratio=1.000
 ```
 
 Entropy of zero with dominance of one means every packet in that window came
-from a single source. That is genuinely true and usually meaningless: it
+from a single source. That is true and usually meaningless: it
 happens when one client sent a short burst while the others were idle. There
 was only one participant, so of course it was concentrated.
 
@@ -474,7 +474,7 @@ sudo bash scripts/update.sh --auto-label-interval 1h
 A row's age also gates it, independent of model freshness, set with
 `AUTO_LABEL_DELAY_HOURS` (default 24) as an environment override on the
 service. A model retrained five minutes ago does not make a row captured
-four minutes ago trustworthy; give it time to be a genuine second look.
+four minutes ago trustworthy; give it time to be a real second look.
 
 **Keeping both models fresh.** The freshness check above means a model
 that never changes eventually blocks every row permanently, since every
@@ -509,7 +509,7 @@ two columns first.
 
 **How confident is confident.** The threshold is `AUTO_LABEL_CONFIDENCE_THRESHOLD`
 (default 0.90). A shallow Random Forest cannot report high probabilities on
-some traffic shapes, so at a depth of 3 a large share of genuine DDoS windows
+some traffic shapes, so at a depth of 3 a large share of real DDoS windows
 sit just under it. Since 1.6.1 `train.py` measures, for every tree depth, how
 often the model's correct answers on held-out sessions reach the threshold, and
 among the depths that tie on accuracy it prefers the one that reaches it more

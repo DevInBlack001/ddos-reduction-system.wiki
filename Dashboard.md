@@ -60,7 +60,7 @@ Each window is labelled:
 | Label | Meaning |
 |---|---|
 | Normal | Traffic consistent with the learned baseline |
-| Flash Crowd | A genuine surge, high volume but well distributed |
+| Flash Crowd | A real surge, high volume but well distributed |
 | DDoS | High volume and concentrated |
 | Anomalous | Doesn't look like an attack, but doesn't look like anything the model has seen either |
 

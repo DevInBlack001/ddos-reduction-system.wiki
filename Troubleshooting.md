@@ -66,7 +66,7 @@ journal shows progress.
 **Sensitivity too low.** Lower `--k` in steps of half a point. Every step
 widens what counts as an anomaly.
 
-**Traffic genuinely is not anomalous.** A header only feature set has real
+**Traffic is not actually anomalous.** A header only feature set has real
 limits here, not a misconfiguration. See the repository's
 [known-gaps.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md)
 for what this detector does and does not catch.
@@ -142,7 +142,7 @@ ANOMALY window 14 | flags=0x01 | r=209.1 (boundary=201.7) | dom_ratio=0.159
 ```
 
 Note that the boundary barely moves while the traffic sits well above it. That
-is the signature: your traffic has genuinely grown, the learned average is
+is the signature: your traffic has actually grown, the learned average is
 still at the old level, and it cannot catch up. A flagged window does not
 update the baseline, which is what stops a slow attacker from teaching the
 sensor that a flood is normal. When every window is flagged, that same
@@ -194,7 +194,7 @@ sudo python3 scripts/calibrate.py --auto-debug --apply --clear-baseline
 ```
 
 If it comes back, the traffic growth was not the whole story. Check whether
-something genuinely is sending more than it used to before dismissing it.
+something is actually sending more than it used to before dismissing it.
 
 ## The Kernel Backend Will Not Start
 

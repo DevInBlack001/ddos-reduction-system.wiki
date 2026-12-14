@@ -67,7 +67,7 @@ journal shows progress.
 **Sensitivity too low.** Lower `--k` in steps of half a point. Every step
 widens what counts as an anomaly.
 
-**Traffic genuinely is not anomalous.** A header only feature set has real
+**Traffic is not actually anomalous.** A header only feature set has real
 limits here, not a misconfiguration. See the repository's
 [known-gaps.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md)
 for what this detector does and does not catch.

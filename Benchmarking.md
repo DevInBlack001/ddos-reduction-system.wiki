@@ -27,7 +27,7 @@ readable only by you.
 
 | Variable | Default | Meaning |
 |-|-|-|
-| `CAPTURE_MODES` | `kernel pcap` | Backends to run, in order. Each gets the full phase set. |
+| `CAPTURE_MODES` | `kernel pcap` | Backends to run, in order. Each gets the full phase set. Add `off` to run an unprotected control first (Stage 1 and Stage 2 stopped, both ipsets emptied, gateway still forwarding) so the protected runs have something to compare against. |
 | `RUNS_PER_MODE` | `1` | Repeats per backend. Two or more gives a run to run spread. |
 | `CALIBRATE` | `off` | `measure` or `apply` runs `scripts/calibrate.py` during warm-up. |
 | `ATTACK_SWEEP_SECS` | `0` | Seconds each attack type runs alone and with Normal traffic after the main phases. |
@@ -72,6 +72,23 @@ The backends agreed on the DDoS verdict in 16 of 17 phases. The kernel backend i
 cheaper until a flood is unpaced, where the order reverses, and its handoff to Stage 2
 is longer. Each backend has one clean run, so the spread between identical runs is
 unknown.
+
+## Does the gateway actually matter?
+
+`CAPTURE_MODES="off kernel pcap"` answers this directly, against a victim
+fixture whose own resources were constrained to something the lab's attack
+volume can actually threaten (a 30%-of-one-core CPU cap, a permanent
+1mbit bandwidth cap on its own NIC) and an attack that elicits a real
+response from the victim rather than a pure one-directional flood. Full
+story, including why the attack's own traffic shape mattered, is in the
+repository's
+[lessons-learned.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/lessons-learned.md#a-pure-flood-saturated-ingress-and-still-never-touched-the-victims-own-content).
+
+In a clean run: the unprotected victim's availability fell from 100% to
+0.0% in every attack phase, CPU busy 93% to 96%. Both protected backends
+held 100% availability throughout the same attacks, cutting the packet
+rate actually reaching the victim from 30,000 to 33,000 packets a
+second down to 159 to 576.
 
 ## When a run looks wrong
 

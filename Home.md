@@ -69,7 +69,7 @@ class remains open.
 ## Which Version Are You Running?
 
 ```bash
-ddos_stage1 --help | head -1
+ddos_stage1 --version
 systemctl status ddos-stage1
 ```
 
@@ -122,7 +122,10 @@ itself, not just the two capture backends, can be measured.
 | Comparing the capture backends on your own hardware | [Benchmarking](Benchmarking) | Not available |
 | Every page in the web console | [Dashboard Guide](Dashboard) | [Dashboard Guide](Dashboard) |
 
-The dashboard is the same in both lines, so there is one page for it.
+The Dashboard Guide describes the current web interface, which 1.8.0
+redesigned. 0.x predates that redesign, so an 0.x install's dashboard
+differs from what the guide describes; there is no separate 0.x dashboard
+page to cover the older layout.
 
 The [README](https://github.com/DevInBlack001/ddos-reduction-system) covers the
 detection theory: Welford's algorithm, Shannon entropy, the EWMA rate, and how

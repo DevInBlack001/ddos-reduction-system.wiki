@@ -29,7 +29,16 @@ sudo systemctl restart ddos-stage1
 | `--baseline-ttl-secs <N>` | 3600 | Reject a saved baseline older than this |
 | `--entropy-sigma-floor <F>` | 0.05 | Smallest entropy deviation used for the boundary |
 | `--entropy-sigma-ceiling <F>` | 0.15 | Largest, so the boundary cannot drift too wide |
-| `--rate-sigma-floor <F>` | 50.0 | The same floor for the rate, in pps |
+| `--rate-sigma-floor <F>` | 50.0 | The same floor for the rate, in pps, as an absolute backstop |
+| `--rate-sigma-floor-ratio <F>` | 0.24 | The rate sigma floor as a fraction of the mean; the absolute floor above is the backstop when this fraction would come in lower |
+| `--rate-sigma-ceiling-ratio <F>` | 0.40 | Rate sigma ceiling as a fraction of the mean |
+| `--rate-sigma-ceiling-floor <F>` | 10000.0 | Floor under that ceiling, in pps |
+| `--emergency-volume-sigma <F>` | 10.0 | Rate deviation, in sigma, past which entropy scaling of `--k` is bypassed |
+| `--entropy-k-fallback <F>` | 0.8 | Divisor for entropy-guided `--k` scaling before a baseline entropy is learned |
+| `--outlier-sigma <F>` | 5.0 | A sample this many sigma from the mean is excluded from the baseline it would otherwise update |
+| `--cooldown-windows <N>` | 10 | Windows of heightened sensitivity after an anomaly |
+| `--cooldown-k-factor <F>` | 0.5 | How much cooldown reduces `--k`, floored at 1.0 |
+| `--peacetime-ewma-weight <F>` | 0.001 | EWMA weight for the slow poisoning-detection reference |
 | `--max-baseline-freeze-windows <N>` | 400 | Consecutive frozen windows before current traffic is accepted as the new baseline (1.2.0+) |
 | `--rate-mean-cap-ratio <F>` | 5.0 | Ceiling on the learned mean rate, as a multiple of the target's own peacetime reference |
 | `--rate-mean-cap-floor <F>` | 10000.0 | Floor under that ceiling, in pps, before a target has a peacetime reference yet |
@@ -39,6 +48,7 @@ sudo systemctl restart ddos-stage1
 | `--drift-confirm-windows <N>` | 100 | Consecutive drift-candidate windows before a frozen baseline is accepted as drift (V11) |
 | `--distributed-dominance <F>` | 0.40 | Below this share from one source, traffic is too spread out to be a flood |
 | `--entropy-min-packets <N>` | 100 | Packets a window needs before its entropy may raise an anomaly |
+| `--exclude-ips <IPs>`, `--exclude-ip <IP>` | none | Comma-separated addresses carved out of `--victim-subnet`, for example the gateway's own address |
 | `--capture-mode <MODE>` | pcap | `pcap` or `kernel`. See below |
 | `--bpf-object <PATH>` | `/usr/local/lib/ddos_stage1/ddos-stage1.o` | Compiled programs, for the kernel backend |
 | `--max-sources <N>` | 65536 | Source addresses tracked per window, kernel backend |

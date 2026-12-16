@@ -94,10 +94,10 @@ confidence threshold, and adds a live benchmark that compares the two capture
 backends, described in [Benchmarking](Benchmarking). 1.7.0 scales the rate
 sigma floor against each target's own mean instead of a single flat value,
 backstopped by an absolute floor during warm-up. 1.8.0 adds operator
-playbooks that sequence staged responses on a trigger, gives incident
-reports a timeline and per-source breakdown, redesigns the whole web
-interface, and adds Telegram and webhook alerting, covered in
-[Configuration](Configuration). 1.9.0 adds a portable
+[Playbooks](Playbooks) that sequence staged responses on a trigger, gives
+incident reports a timeline and per-source breakdown, redesigns the whole
+web interface, and adds Telegram and Custom Webhook
+[alerting](Configuration#alerts). 1.9.0 adds a portable
 feature set (`FLOD_FEATURE_SET=portable`), baseline-relative instead of raw
 rate and entropy, and a zero-shot portability check against a public
 attack dataset the classifier never trained on, also in

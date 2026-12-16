@@ -205,13 +205,29 @@ out with no recovery path short of running `setup_admin.py` on the machine.
 Changing a password or deleting an account immediately invalidates that user's
 active sessions.
 
+## Playbooks
+
+Since 1.8.0. A second, optional layer on top of the four
+[enforcement tiers](Configuration#enforcement-tiers): configure a
+trigger (a tier reached, an attack persisting for N windows, N hosts
+under attack at once) and a sequence of timed stages (escalate, send an
+alert, generate an incident report) that fires on top of the tiers,
+which keep enforcing exactly as they always do. `/playbooks.html` has
+the form builder, a JSON/YAML text editor, and run history. Full
+reference: [Playbooks](Playbooks).
+
 ## Incident Response
 
 Generates a PDF report for a time window you choose (the last hour, six
 hours, a day, or a week): traffic volume by classification per window, packet
 rate and entropy against the current baseline, a plain summary of what
 happened during the window, the classification breakdown, the busiest sources
-and targets, and any addresses currently blocked.
+and targets, and any addresses currently blocked. Since 1.8.0, it also gains
+a timeline of playbook stages fired during the window and a per-source
+detail table (first seen, last seen, peak rate, current enforcement
+status); see [Playbooks](Playbooks#run-history-and-incident-reports). A
+playbook's `report` stage can generate the same report automatically,
+without an operator pulling one by hand.
 
 The report is built entirely from what the server already has on hand, the
 stored event log and the live block list, so nothing is uploaded from the

@@ -31,6 +31,12 @@ sudo systemctl restart ddos-stage1
 | `--entropy-sigma-ceiling <F>` | 0.15 | Largest, so the boundary cannot drift too wide |
 | `--rate-sigma-floor <F>` | 50.0 | The same floor for the rate, in pps |
 | `--max-baseline-freeze-windows <N>` | 400 | Consecutive frozen windows before current traffic is accepted as the new baseline (1.2.0+) |
+| `--rate-mean-cap-ratio <F>` | 5.0 | Ceiling on the learned mean rate, as a multiple of the target's own peacetime reference |
+| `--rate-mean-cap-floor <F>` | 10000.0 | Floor under that ceiling, in pps, before a target has a peacetime reference yet |
+| `--welford-max-n <N>` | 500 | Recency cap for the fast rate/entropy accumulator |
+| `--slow-welford-max-n <N>` | 2500 | Recency cap for the slow, always-updating accumulator (V11) |
+| `--drift-gap-tolerance <F>` | 0.15 | Fast/slow mean agreement, as a fraction of the slow mean, to count as a drift candidate (V11) |
+| `--drift-confirm-windows <N>` | 100 | Consecutive drift-candidate windows before a frozen baseline is accepted as drift (V11) |
 | `--distributed-dominance <F>` | 0.40 | Below this share from one source, traffic is too spread out to be a flood |
 | `--entropy-min-packets <N>` | 100 | Packets a window needs before its entropy may raise an anomaly |
 | `--capture-mode <MODE>` | pcap | `pcap` or `kernel`. See below |
@@ -406,6 +412,23 @@ Leaving it too low costs more than the false alarm: these windows also freeze
 the baseline, because dominance above `--distributed-dominance` means the
 clean window exception does not apply, so the standard deviation stops
 learning while they keep firing.
+
+### Drift vs. an Attack Spike (V11)
+
+`--max-baseline-freeze-windows` is a backstop: once a target has stayed
+frozen that long, current traffic is accepted as the new baseline whether
+or not it is still flagged. V11 adds a second, usually faster, way out of
+the same freeze: a slow accumulator (`--slow-welford-max-n`) that keeps
+updating every window even while the fast one is frozen. When the fast
+mean settles within `--drift-gap-tolerance` of the slow mean for
+`--drift-confirm-windows` consecutive windows, that is accepted as
+genuine drift rather than an attack. Validated on the gateway VM with
+`traffic-gen/scenarios/poison_ramp`: an attack-magnitude ramp stayed
+frozen for the whole run and never triggered this path, while a much
+smaller deviation on another host converged and was accepted within 20
+windows under test-only tuning. See
+[detection.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/detection.md)
+for the full mechanics.
 
 ### Training Mode
 

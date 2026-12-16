@@ -33,38 +33,40 @@ periodically so the dashboard stays current.
 Random Forest classifier to decide whether the window is normal traffic, a
 flash crowd, or an attack, and issues kernel level enforcement through ipset
 and iptables. A second model, an Isolation Forest, runs alongside it on
-every window, flagging traffic unlike anything either model has learned
-as a separate Anomalous state rather than driving enforcement itself. It
-also serves the web dashboard.
+every window, flagging traffic unlike anything either model has learned.
+That flag drives a separate Anomalous state for display, independent of
+enforcement. Stage 2 also serves the web dashboard.
 
-The split matters: Stage 1 is on the packet path and must stay fast, so it does
-only arithmetic. Stage 2 does the expensive work and is never in the way of a
-packet.
+The split matters: Stage 1 is on the packet path and must stay fast, so it
+does only arithmetic. Stage 2 does the expensive work, off that path,
+so it does not slow a single packet down.
 
 ## What It Detects
 
-FLOD works on Layer 4 volumetric floods that are visible from packet headers
-alone: rate, source IP entropy, protocol mix, and how concentrated traffic is
-on its busiest source. In practice that means floods which are both high volume
-and concentrated, arriving from a bounded set of real addresses. SYN, UDP, and
-ICMP floods qualify, as does reflected and amplified traffic returning from a
-finite set of reflectors.
+FLOD works on Layer 4 volumetric floods that are visible from packet
+headers alone: rate, source IP entropy, protocol mix, and how concentrated
+traffic is on its busiest source. In practice that means floods that are
+both high volume and concentrated, arriving from a bounded set of
+non-spoofed addresses. SYN, UDP, and ICMP floods
+qualify, as does reflected and amplified traffic returning from a finite
+set of reflectors.
 
 One thing is explicitly out of scope, one is partially addressed:
 
-**Application layer attacks.** No request content is parsed, so low and slow
-request floods, connection exhaustion such as Slowloris, and anything that
-looks ordinary per packet but is malicious per request are outside what a
-header only feature set can see.
+**Application layer attacks.** No request content is parsed, so low and
+slow request floods, connection exhaustion such as Slowloris, and
+anything that looks ordinary per packet but is malicious per request are
+outside what a header only feature set can see.
 
-**Randomized source spoofing.** Forging a new source address for every packet
-raises entropy instead of lowering it, inverting the signal the address based
-features look for. Source port entropy, TTL variance, and TCP SYN fingerprint
-diversity (1.2.0 and later) are invariant under address forgery and close
-this detection blind spot, but detecting a spoofed flood is a narrower
-problem than stopping one: blocking a forged address still blocks whoever
-really owns it while the attacker goes free. Safe enforcement against this
-class remains open.
+**Randomized source spoofing.** Forging a new source address for every
+packet raises entropy where the address based features expect it to
+drop, inverting the signal they look for. Source port entropy, TTL
+variance, and TCP SYN fingerprint diversity (1.2.0 and later) are
+invariant under address forgery and close this detection blind spot.
+Detecting a spoofed flood is still a narrower problem than stopping one,
+though: blocking a forged address blocks whoever legitimately owns it
+too, while the attacker goes free. Safe enforcement against this class
+remains open.
 
 ## Which Version Are You Running?
 
@@ -76,48 +78,37 @@ systemctl status ddos-stage1
 Or check the release you installed from. The two lines differ enough that
 following the wrong pages will waste your time.
 
-**1.x** adds a second capture backend that runs in the kernel using XDP and TC,
-selected with `--capture-mode`, along with tuning flags for the detection
-boundaries. Everything from 0.x still works and remains the default. From
-1.2.0, also adds source port entropy, TTL variance, and TCP SYN fingerprint
-diversity to the feature set and a second model, an Isolation Forest, for
-the new Anomalous state described in the [Dashboard Guide](Dashboard). From
-1.3.0, passively captured traffic gets labeled and folded into training
-data automatically once two independently trained models agree on it
-confidently, covered in [Configuration](Configuration#automatic-labeling).
-1.4.0 added a dashboard page for reviewing what was labeled. 1.5.0 gave
-DDoS windows their own capture file, so the loop grows Normal, Flash Crowd,
-and DDoS. 1.6.0 added paging to that review page. 1.6.1 stops Stage 2 from
-waiting on the auto-label job, limits enforcement to the flows of the host under
-attack, picks the Random Forest's tree depth by how often its answers clear the
-confidence threshold, and adds a live benchmark that compares the two capture
-backends, described in [Benchmarking](Benchmarking). 1.7.0 scales the rate
-sigma floor against each target's own mean instead of a single flat value,
-backstopped by an absolute floor during warm-up. 1.8.0 adds operator
-[Playbooks](Playbooks) that sequence staged responses on a trigger, gives
-incident reports a timeline and per-source breakdown, redesigns the whole
-web interface, and adds Telegram and Custom Webhook
-[alerting](Configuration#alerts). 1.9.0 adds a portable
-feature set (`FLOD_FEATURE_SET=portable`), baseline-relative instead of raw
-rate and entropy, and a zero-shot portability check against a public
-attack dataset the classifier never trained on, also in
-[Benchmarking](Benchmarking#zero-shot-portability-against-cic-ddos2019).
-1.10.0 fixes a missing floor on the portable feature set's rate ratio that
-was costing the Isolation Forest its contamination budget on near-zero-rate
-artifacts, and extends the zero-shot check to a benign traffic replay.
-1.11.0 adds the dual time scale adaptive baseline (V11): a second, slower
-accumulator per target distinguishes a sustained traffic drift from an
-attack-shaped spike, covered in
-[Configuration](Configuration#drift-vs-an-attack-spike-v11); also adds an
-unprotected control run to the live benchmark so the effect of the gateway
-itself, not just the two capture backends, can be measured.
+**1.x** adds a second capture backend that runs in the kernel using XDP and
+TC, selected with `--capture-mode`, along with tuning flags for the
+detection boundaries. Everything from 0.x still works and remains the
+default.
+
+### Version History (1.x)
+
+| Version | What it added |
+|---|---|
+| 1.2.0 | Source port entropy, TTL variance, and TCP SYN fingerprint diversity in the feature set; a second model, an Isolation Forest, for the Anomalous state in the [Dashboard Guide](Dashboard) |
+| 1.3.0 | Confidence-gated automatic labeling: passively captured traffic is labeled and folded into training data once two independently trained models agree on it, covered in [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling) |
+| 1.4.0 | A dashboard page for reviewing what was auto-labeled |
+| 1.5.0 | DDoS windows get their own capture file, so the auto-label loop grows Normal, Flash Crowd, and DDoS data together |
+| 1.6.0 | Paging on the auto-label review page |
+| 1.6.1 | Stage 2 no longer waits on the auto-label job; enforcement limited to the flows of the host under attack; Random Forest tree depth chosen by how often its answers clear the confidence threshold; adds the live benchmark comparing the two capture backends, in [Benchmarking](Benchmarking) |
+| 1.7.0 | The rate sigma floor scales against each target's own mean, with an absolute floor during warm-up as a backstop |
+| 1.8.0 | Operator [Playbooks](Playbooks) that sequence staged responses on a trigger; incident reports gain a timeline and per-source breakdown; a redesign of the whole web interface; Telegram and Custom Webhook [alerting](Configuration-Alerts) |
+| 1.9.0 | Portable feature set (`FLOD_FEATURE_SET=portable`), using baseline-relative rate and entropy in place of raw values; a zero-shot portability check against a public attack dataset outside the classifier's own training, in [Benchmarking](Benchmarking#zero-shot-portability-against-cic-ddos2019) |
+| 1.10.0 | Fixes a missing floor on the portable feature set's rate ratio that was costing the Isolation Forest its contamination budget on near-zero-rate artifacts; extends the zero-shot check to a benign traffic replay |
+| 1.11.0 | Dual time scale adaptive baseline (V11): a second, slower accumulator per target distinguishes a sustained traffic drift from an attack-shaped spike, covered in [Configuration](Configuration#drift-vs-an-attack-spike-v11); adds an unprotected control run to the live benchmark, so the gateway's own effect, separate from the two capture backends, can be measured |
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 
 | Page | 1.x | 0.x |
 |-|-|-|
 | Requirements, install, first login | [Installation](Installation) | [Installation 0.x](Installation-0x) |
-| Sensor flags, enforcement tuning, alerts | [Configuration](Configuration) | [Configuration 0.x](Configuration-0x) |
+| Sensor flags | [Configuration](Configuration) | [Configuration 0.x](Configuration-0x) |
+| Enforcement tiers, whitelist, shared addresses | [Configuration-Enforcement](Configuration-Enforcement) | Same page as sensor flags, in 0.x |
+| Training, retraining, auto-labeling | [Configuration-Auto-Labeling](Configuration-Auto-Labeling) | Same page as sensor flags, in 0.x |
+| Alerts | [Configuration-Alerts](Configuration-Alerts) | Same page as sensor flags, in 0.x |
+| Operator playbooks (1.8.0+) | [Playbooks](Playbooks) | Not available |
 | When something is not working | [Troubleshooting](Troubleshooting) | [Troubleshooting 0.x](Troubleshooting-0x) |
 | Comparing the capture backends on your own hardware | [Benchmarking](Benchmarking) | Not available |
 | Every page in the web console | [Dashboard Guide](Dashboard) | [Dashboard Guide](Dashboard) |

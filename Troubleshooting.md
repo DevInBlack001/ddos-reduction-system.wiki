@@ -386,7 +386,7 @@ anything else.
 after that row was captured. If you have never run a retrain, or your
 last one predates your current traffic, nothing captured since then can
 clear this check until the next retrain. See
-[Automatic Labeling](Configuration#automatic-labeling) for
+[Automatic Labeling](Configuration-Auto-Labeling#automatic-labeling) for
 `--training-csv` and `--retrain-interval`. Confirm with:
 
 ```bash
@@ -416,7 +416,7 @@ Random Forest called DDoS and `anomalous_capture.csv` only windows the Isolation
 Forest flagged, so ordinary traffic never reaches the labeling job in bulk. That
 is the design, not a fault. If you need Normal or Flash Crowd rows, capture them
 yourself following the clean rule in
-[Configuration](Configuration#automatic-labeling).
+[Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling).
 
 ## Merge Is Unavailable on the Auto Label Page
 
@@ -445,7 +445,7 @@ entropy floor, explains it. The Random Forest ignores those two columns and
 keeps classifying correctly, and the `Anomalous` label never drives
 enforcement, so nothing is being blocked wrongly. Recapture under the current
 floors, or train the Isolation Forest on rows from this deployment, and see
-[Configuration](Configuration#automatic-labeling). Once the training set and the
+[Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling). Once the training set and the
 floors agree the flag rate falls: in the lab it was 0.3% to 1.2% of Normal
 windows and 0.0% to 1.7% of Flash Crowd windows under the deployed tuning.
 

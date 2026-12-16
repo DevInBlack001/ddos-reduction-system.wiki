@@ -1,7 +1,7 @@
 # Playbooks
 
 Since 1.8.0. A playbook is a second, optional layer on top of the four
-enforcement tiers described in [Configuration](Configuration#enforcement-tiers).
+enforcement tiers described in [Configuration-Enforcement](Configuration-Enforcement#enforcement-tiers).
 The tiers keep running automatically and unconditionally on every window,
 exactly as they do with zero playbooks configured. A playbook never
 replaces, gates, or delays that path; it only adds a second, separately
@@ -14,7 +14,7 @@ What a playbook can do that the tiers alone cannot:
 - Escalate a target over time without an operator watching and acting by
   hand ("if this host is still under attack five windows from now, take
   it to the next tier").
-- Fire an [alert](Configuration#alerts) as a scripted step, timed
+- Fire an [alert](Configuration-Alerts) as a scripted step, timed
   however you want, on top of the one baseline alert the system already
   sends on a DDoS verdict.
 - Generate an incident report the moment the trigger fires, instead of

@@ -454,6 +454,38 @@ which teaches the model "this traffic is mechanically regular" instead
 of the class signature you actually want captured. Randomise wait times
 and vary the active source count over the session.
 
+### Retraining and Hyperparameter Sweeps
+
+`train.py`, `train_isolation_forest.py`, and `train_second_model.py` each
+pick one hyperparameter against a Leave-One-Session-Out (or held out)
+sweep: RandomForest tree depth, Isolation Forest contamination, and the
+second model's `max_leaf_nodes`. Since 1.10.0, three environment
+variables shorten or skip that sweep:
+
+| Variable | Script | Effect |
+|-|-|-|
+| `FLOD_MAX_DEPTHS` | `train.py` | Comma separated list of depths to try, or one value to skip the sweep and fit directly at it |
+| `FLOD_CONTAMINATIONS` | `train_isolation_forest.py` | Same, for contamination values |
+| `FLOD_MAX_LEAF_NODES` | `train_second_model.py` | Same, for `max_leaf_nodes` (`None` allowed for unlimited leaves) |
+
+Leave any of them unset on a real terminal and the script prompts for a
+value instead, so running one by hand never needs the full default sweep
+either.
+
+The periodic retrain job (`ddos-stage2-retrain.service`/`.timer`, set up
+by `scripts/install.sh` when it's given a training CSV) runs all three
+scripts unattended with none of these set. Since 1.11.0, each script
+caches the hyperparameter it swept in `<model_path>.hyperparams.json`
+next to the model file, and an unattended run with a cache already there
+skips the sweep and fits directly at the cached value instead, the same
+fast path `FLOD_MAX_DEPTHS` and its siblings give a manual run. Only the
+first unattended run after a fresh install, or after deleting the cache
+file, pays for the full sweep; every cycle after that is a single fit.
+Set `FLOD_FORCE_RESWEEP=1` on the retrain service to force a fresh sweep
+on its next run, for example after a known shift in the training data's
+distribution, then unset it again so later cycles go back to reusing
+whatever that sweep picks.
+
 ### Automatic Labeling
 
 Since 1.3.0. Manual labeling above needs a person running a deliberate
@@ -643,21 +675,46 @@ because from the outside a NAT gateway and a single busy host look identical.
 ## Alerts
 
 Configured on the dashboard's alerts page, stored in
-`stage2/alerts_config.json` with owner only permissions.
+`stage2/alerts_config.json` with owner only permissions. Four channels,
+each independently enabled, all going through the same bounded
+background queue so a slow or hanging send can never stall detection.
 
-**Discord** needs a webhook URL from your server's channel settings.
+**Discord** needs a webhook URL from your server's own integration
+settings.
 
 **Email** uses SMTP with STARTTLS. For Gmail you need an app password, not your
 account password, which requires two factor authentication to be enabled on the
 account first.
 
+**Telegram** (1.8.0) needs a bot token and a chat ID. Create the bot
+through Telegram's own `@BotFather`, add it to the target chat or
+channel, and use that chat's ID here.
+
+**Custom Webhook** (1.8.0) posts one fixed JSON body (`subject`,
+`message`, `text`, `title` fields together, covering what a Slack- or
+Teams-compatible incoming webhook, ntfy, or a custom receiver each
+expect) to a URL you give, with optional extra HTTP headers for an
+`Authorization` or API key header. A receiver with its own payload
+shape (PagerDuty's Events API, for instance) needs a small adapter of
+your own in front of it.
+
+A credential field (`discord_webhook_url`, `smtp_app_password`,
+`telegram_bot_token`, `webhook_url`, and the custom webhook's header
+values) is never returned by the config API once saved; the dashboard's
+"leave blank to keep the current one" pattern is how each gets updated
+without re-sending it every time, and any logged error is stripped of
+these same values before it's shown anywhere.
+
 Alerts fire on classification changes into and out of an attack state, and on
 hard blocks, with repeats for the same address suppressed for as long as the
 block lasts. Soft rate limits do not alert, since under load they would be
-constant.
+constant. Since 1.8.0, a [playbook's](Playbooks) `notify` stage can also fire
+an alert on a scripted delay, on top of this baseline one, restricted to
+one channel or `all`.
 
 There is a test button for each channel so you can confirm delivery without
-waiting for a real attack.
+waiting for a real attack, scoped to that one channel so testing Telegram
+doesn't also fire Discord.
 
 Alert failures are logged and swallowed. A broken webhook will never interfere
 with enforcement.
@@ -666,12 +723,12 @@ with enforcement.
 
 | Path | Contents |
 |---|---|
-| `stage2/stage2.db` | Accounts, incident log, metrics history |
+| `stage2/stage2.db` | Accounts, incident log, metrics history, playbooks and their run history |
 | `stage2/victims.json` | Protected hosts |
 | `stage2/whitelist.json` | Never enforced against |
 | `stage2/shared_ips.json` | NAT egress points |
 | `stage2/enforcement_config.json` | Tuning above |
-| `stage2/alerts_config.json` | Webhook and SMTP settings |
+| `stage2/alerts_config.json` | Discord, Email, Telegram and Custom Webhook settings |
 | `/var/lib/ddos_stage1/baselines.json` | Learned baseline, survives restart |
 | `/etc/ddos_stage1/tuning.env` | Measured tuning, written by `calibrate.py` |
 | `/run/ddos_stage1/stage1.sock` | IPC socket |

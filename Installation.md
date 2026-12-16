@@ -36,8 +36,8 @@ This is the part that most often goes wrong, so read it before installing.
 FLOD only sees traffic that is routed through it. If the traffic source and the
 protected host sit on the same bridge and the same subnet, they talk directly
 at Layer 2. The virtual switch forwards frames directly between their
-ports, so the gateway sees none of that traffic, even if it is configured
-as their default gateway.
+ports. The gateway sees none of that traffic, even if it is
+configured as their default gateway.
 
 The working layout puts them in different subnets with the gateway routing
 between:
@@ -101,9 +101,10 @@ for how each retrain cycle picks its hyperparameters.
    separate from root's, and builds Stage 1 under that same user account
 3. Installs the built binary to `/usr/local/bin/ddos_stage1`
 4. Copies Stage 2's code and creates its Python virtual environment under
-   `/opt/flod/stage2`, root owned. The account that ran `git clone` cannot
-   modify the code or the venv that the root owned service later trusts
-   and executes, since it lives outside the checkout entirely
+   `/opt/flod/stage2`, root owned. The account that ran `git clone`
+   cannot modify the code or the venv that the root owned service
+   later trusts and executes. That copy lives outside the checkout
+   entirely
 5. Creates `/var/lib/flod`, also root owned, for the database, the trained
    models, and Stage 2's JSON configuration
 6. Generates a self signed TLS certificate in `/etc/ddos_stage2/tls`
@@ -208,12 +209,14 @@ covers the options.
 sudo bash scripts/update.sh
 ```
 
-Rebuilds Stage 1, copies the updated Stage 2 code into `/opt/flod/stage2`,
-updates Python dependencies there, migrates the database, and restarts
-both services. Runtime state, the database, the whitelist, the target
-list, and the saved configuration, lives in `/var/lib/flod`, separate
-from the code, so re-running the installer or the updater does not touch
-your accounts or history.
+Rebuilds Stage 1, copies the updated Stage 2 code into
+`/opt/flod/stage2`, updates Python dependencies there, migrates the
+database, and restarts both services.
+
+Runtime state (the database, the whitelist, the target list, and the
+saved configuration) lives in `/var/lib/flod`, separate from the
+code. Re-running the installer or the updater does not touch your
+accounts or history.
 
 If you sync your own checkout to the machine before running the
 installer or updater, as an alternative to cloning directly on it,

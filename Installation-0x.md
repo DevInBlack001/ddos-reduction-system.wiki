@@ -30,8 +30,8 @@ This is the part that most often goes wrong, so read it before installing.
 FLOD only sees traffic that is routed through it. If the traffic source and the
 protected host sit on the same bridge and the same subnet, they talk directly
 at Layer 2. The virtual switch forwards frames directly between their
-ports, so the gateway sees none of that traffic, even if it is configured
-as their default gateway.
+ports. The gateway sees none of that traffic, even if it is
+configured as their default gateway.
 
 The working layout puts them in different subnets with the gateway routing
 between:

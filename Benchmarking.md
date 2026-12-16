@@ -35,24 +35,25 @@ readable only by you.
 | `IDLE_INGRESS_MAX_PPS` | `300` | The ingress interface must stay under this many packets a second with every generator stopped. |
 
 A run takes roughly one and a half to two hours for both backends with calibration
-on. It switches the sensor's backend through `/etc/ddos_stage1/tuning.env`, gives
-each run its own baseline that is deleted at the switch so warm-up starts from
-scratch, empties both ipsets and restarts Stage 2 before each run, and puts your
-original configuration back at the end, byte for byte.
+on. It switches the sensor's backend through `/etc/ddos_stage1/tuning.env` and
+gives each run its own baseline, deleted at the switch so warm-up starts from
+scratch. It empties both ipsets and restarts Stage 2 before each run, and puts
+your original configuration back at the end, byte for byte.
 
 ## Reading the report
 
 Each session writes `benchmark-live-results/session_<UTC time>/report.txt` and
 `results.json`. Read these in order:
 
-1. **The calibration section of each run.** Floors close to your Normal traffic
-   (2 to 3 packets a second in the lab) and a few percent of windows flagged mean
-   the run learned peacetime. Floors far above it, or most windows flagged, mean
-   something else was sending and the run's detection figures are not usable.
+1. **The calibration section of each run.** Floors close to your Normal
+   traffic, around 2 to 3 packets a second in the lab, mean the run
+   learned peacetime. So does a few percent of windows flagged. Floors
+   far above it, or most windows flagged, mean something else was
+   sending; the run's detection figures are then not usable.
 2. **The Normal phase.** It should show almost no verdicts and no actions.
-3. **The per phase throughput, CPU, context switches and memory**, and the Stage 2
-   latency: handoff from the sensor, inference, the enforcement call, and window
-   close to rule applied.
+3. **The per phase throughput, CPU, context switches and memory.** Also the
+   Stage 2 latency: handoff from the sensor, inference, the enforcement
+   call, and window close to rule applied.
 4. **The agreement table**, which shows whether the backends reached the same
    verdicts and actions in each phase.
 
@@ -75,10 +76,11 @@ unknown.
 
 ## Does the gateway actually matter?
 
-`CAPTURE_MODES="off kernel pcap"` answers this directly, against a victim
-fixture whose own resources were constrained to something the lab's attack
-volume can actually threaten (a 30%-of-one-core CPU cap, a permanent
-1mbit bandwidth cap on its own NIC) and an attack shaped to draw a
+`CAPTURE_MODES="off kernel pcap"` answers this directly. The victim
+fixture's own resources were capped tightly: 30% of one core for CPU,
+and a permanent 1mbit on its own NIC for bandwidth. That was tight
+enough for the lab's attack volume to threaten them. The attack was
+also shaped to draw a
 response from the victim, so its traffic looks different from a pure
 one-directional flood. Full story, including why the attack's own
 traffic shape mattered, is in the repository's
@@ -86,22 +88,23 @@ traffic shape mattered, is in the repository's
 
 In a clean run: the unprotected victim's availability fell from 100% to
 0.0% in every attack phase, CPU busy 93% to 96%. Both protected backends
-held 100% availability throughout the same attacks, cutting the packet
+held 100% availability throughout the same attacks. They cut the packet
 rate actually reaching the victim from 30,000 to 33,000 packets a
 second down to 159 to 576.
 
 ## When a run looks wrong
 
 See [Troubleshooting](Troubleshooting#a-benchmark-run-refuses-to-start-or-looks-wrong).
-The usual causes are a generator left running by an interrupted session, two copies
-of the script running at once, and an egress interface that lost its address.
+The usual causes are a generator left running by an interrupted session, or
+two copies of the script running at once. Another is an egress interface
+that lost its address.
 
 ## Zero-shot portability against CIC-DDoS2019
 
 The benchmark above measures backend performance on this project's own
-lab traffic. A separate question is whether the classifier generalizes:
-can it recognize an attack it was not trained on, from a network outside
-its training data entirely. All three portable models (1.9.0,
+lab traffic. A separate question is whether the classifier generalizes.
+Can it recognize an attack it was not trained on, from a network outside
+its training data entirely? All three portable models (1.9.0,
 `FLOD_FEATURE_SET=portable`) were scored zero-shot against CIC-DDoS2019,
 a public dataset, on both sides of that question. Attack recall came out
 at 100.0% (RandomForest), 100.0% (GradientBoosting), and 30.5% (Isolation

@@ -13,19 +13,21 @@ journalctl -fu ddos-stage2
 
 ## The Sensor Captures Nothing
 
-The capture status line shows `raw_captured=0` and it never climbs.
+The capture status line shows `raw_captured=0` and stays there.
 
-**Traffic is not routed through the gateway.** This is the usual cause. If the
-source and the protected host are on the same bridge and the same subnet, they
-talk directly at Layer 2 and the gateway never sees the packets, even when it is
-configured as their default gateway. Confirm independently:
+**Traffic is not routed through the gateway.** This is the usual cause.
+If the source and the protected host are on the same bridge and the
+same subnet, they talk directly at Layer 2, and the gateway sees none of
+the packets, even when it is configured as their default gateway.
+Confirm independently:
 
 ```bash
 sudo tcpdump -i ens19 -c 20
 ```
 
-If tcpdump sees nothing either, the problem is the network layout, not FLOD.
-See the network placement section in [Installation](Installation).
+If tcpdump sees nothing either, the problem sits in the network layout
+itself, outside FLOD's own code. See the network placement section in
+[Installation](Installation).
 
 **The wrong interface.** Check the `ExecStart` line in
 `/etc/systemd/system/ddos-stage1.service` against `ip link`.
@@ -57,7 +59,7 @@ This is expected and harmless. The sensor reads only headers, and a truncated
 frame is still fully analysed. A large `truncated` count alongside
 `parse_failed=0` is the normal, healthy state.
 
-## Nothing Is Ever Flagged
+## Nothing Is Flagged
 
 **Still warming up.** The sensor learns your baseline before it will flag
 anything. Until warm up finishes there is deliberately no enforcement. The
@@ -66,8 +68,9 @@ journal shows progress.
 **Sensitivity too low.** Lower `--k` in steps of half a point. Every step
 widens what counts as an anomaly.
 
-**Traffic is not actually anomalous.** A header only feature set has real
-limits here, not a misconfiguration. See the repository's
+**Traffic is not anomalous in the first place.** A header only feature
+set has its own inherent limits here; this is separate from a
+misconfiguration. See the repository's
 [known-gaps.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md)
 for what this detector does and does not catch.
 
@@ -88,10 +91,11 @@ This happens when your normal traffic is very consistent. A small variance
 puts the boundary almost on top of the average, so ordinary fluctuation crosses
 it.
 
-**First, check which host it is.** If the flagging is concentrated on one host,
-and that host is the gateway rather than a service behind it, the fix is to stop
-protecting it rather than to retune anything. A gateway carries its own
-management traffic at a volume and variability unlike anything behind it, and
+**First, check which host it is.** If the flagging is concentrated on
+one host, and that host is the gateway itself, not a service behind it,
+the fix is to stop protecting it, not to retune anything. A gateway
+carries its own management traffic at a volume and variability unlike
+anything behind it, and
 `--victim-subnet` sweeps it into the protected set when its address is in the
 same range. Its spread then sets the floors for every other target as well.
 
@@ -107,8 +111,8 @@ that confirms what the sensor resolved.
 
 Remedies, in order of preference:
 
-1. Measure the right boundaries instead of guessing at them. Once traffic is
-   back to normal:
+1. Measure the right boundaries directly, in place of a guess. Once
+   traffic is back to normal:
 
    ```bash
    sudo python3 scripts/calibrate.py --auto-debug --apply
@@ -129,11 +133,12 @@ one immediately, use the firewall page or:
 sudo ipset del ddos_ratelimit <address>
 ```
 
-## Everything Is Flagged and It Never Stops
+## Everything Is Flagged Continuously
 
-A specific and self sustaining version of the case above. Almost every window
-fires, the flags are rate anomalies, and the measured rate is far above the
-boundary rather than barely past it:
+A specific and self sustaining version of the case above. Almost every
+window fires, the flags are rate anomalies, and the measured rate sits
+far above the boundary, well past the kind of narrow margin a false
+positive usually shows:
 
 ```
 ANOMALY window 1  | flags=0x01 | r=264.6 (boundary=204.2) | dom_ratio=0.115
@@ -182,9 +187,9 @@ Put it back with the ownership the service account needs:
 sudo install -d -m 700 -o ddos-stage1 -g ddos-stage1 /var/lib/ddos_stage1
 ```
 
-Removing the directory deliberately is occasionally useful, when you want two
-runs to learn independently rather than one inheriting the other's baseline.
-Restore it afterwards.
+Removing the directory deliberately is occasionally useful, when you
+want two runs to learn independently, with neither inheriting the
+other's baseline. Restore it afterwards.
 
 `scripts/calibrate.py` reports this condition when it sees it, and
 `--clear-baseline` does the wipe as part of applying new values:
@@ -198,22 +203,23 @@ something is actually sending more than it used to before dismissing it.
 
 ## The Kernel Backend Will Not Start
 
-Only applies with `--capture-mode kernel`. In every case the sensor exits with
-the reason rather than starting degraded, and `--capture-mode pcap` gets you
-running again while you sort it out.
+Only applies with `--capture-mode kernel`. In every case the sensor logs
+the reason and exits; it does not fall back silently to a degraded
+capture mode. `--capture-mode pcap` gets you running again while you sort
+it out.
 
-**No object at that path.** The installer builds and installs it, but a manual
-build writes into the source tree, not the runtime path. Re-run the build as
-root so it installs both places:
+**No object at that path.** The installer builds and installs it, but a
+manual build writes into the source tree only, leaving the runtime path
+untouched. Re-run the build as root so it installs both places:
 
 ```bash
 sudo ./scripts/build-ebpf.sh
 ```
 
-**The kernel rejected the programs.** The message includes the verifier's own
-log. This is the kernel refusing to run the bytecode, not a compile failure, so
-rebuilding without changing anything will not help. Include that log if you
-report it.
+**The kernel rejected the programs.** The message includes the
+verifier's own log. The kernel is refusing to run the bytecode here,
+a separate failure mode from a compile error, so rebuilding without
+changing anything will not help. Include that log if you report it.
 
 **Needs a target list.** Matching happens in the kernel, so `--victim-ips` or
 `--victim-subnet` is required. There is no equivalent of running unfiltered.
@@ -340,10 +346,11 @@ adds a `busy` figure, the time Stage 2 spends handling each window after it
 arrives. A large `handoff` with a small `busy` means windows arrived late and
 Stage 2 was not the slow part.
 
-Two causes are known and fixed in 1.6.1: the auto-label job used to hold a
-capture file's lock through its whole scoring pass while Stage 2 waited on it,
-and enforcement used to act on every flow in the sensor's snapshot instead of the
-flows to the host under attack. If you are on an older release, update. One
+Two causes are known and fixed in 1.6.1: the auto-label job used to hold
+a capture file's lock through its whole scoring pass while Stage 2 waited
+on it, and enforcement used to act on every flow in the sensor's
+snapshot, where it now acts only on the flows to the host under attack.
+If you are on an older release, update. One
 `IPC: write failed` per Stage 2 restart is normal, since the sensor cannot write
 while Stage 2 is down. If a slow window warning keeps appearing, keep the lines
 and see [Filing a Bug](#filing-a-bug).
@@ -383,8 +390,8 @@ morning stays ineligible until this time tomorrow, regardless of
 anything else.
 
 **Model freshness.** Every model scoring a row must have been trained
-after that row was captured. If you have never run a retrain, or your
-last one predates your current traffic, nothing captured since then can
+after that row was captured. If you haven't run a retrain at all, or
+your last one predates your current traffic, nothing captured since then can
 clear this check until the next retrain. See
 [Automatic Labeling](Configuration-Auto-Labeling#automatic-labeling) for
 `--training-csv` and `--retrain-interval`. Confirm with:
@@ -409,13 +416,15 @@ zero, check for degenerate rows: a window with `entropy`, `proto_ratio`,
 of confidence or agreement. That is by design: a zero-traffic window
 carries no evidence for any class. Before 1.6.1 these windows filled most of
 `anomalous_capture.csv` (36,000 of 50,000 rows in one lab gateway), which is why
-its queue looked full while nothing staged. They are no longer written.
+its queue looked full while nothing staged. From 1.6.1 they are excluded
+at capture time.
 
-Every staged row can also be DDoS. `ddos_capture.csv` only receives windows the
-Random Forest called DDoS and `anomalous_capture.csv` only windows the Isolation
-Forest flagged, so ordinary traffic never reaches the labeling job in bulk. That
-is the design, not a fault. If you need Normal or Flash Crowd rows, capture them
-yourself following the clean rule in
+Every staged row can also be DDoS. `ddos_capture.csv` only receives
+windows the Random Forest called DDoS, and `anomalous_capture.csv` only
+windows the Isolation Forest flagged, so ordinary traffic has no bulk
+path into the labeling job at all; that is intentional. If you need
+Normal or Flash Crowd rows, capture them yourself following the clean
+rule in
 [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling).
 
 ## Merge Is Unavailable on the Auto Label Page
@@ -442,8 +451,8 @@ and `sigma_r` in the training CSV with the values in
 `/var/lib/flod/anomalous_capture.csv`: a training set with `sigma_h` near 0.05 and
 `sigma_r` pinned at one value, against captures with `sigma_h` at your current
 entropy floor, explains it. The Random Forest ignores those two columns and
-keeps classifying correctly, and the `Anomalous` label never drives
-enforcement, so nothing is being blocked wrongly. Recapture under the current
+keeps classifying correctly, and the `Anomalous` label plays no part in
+enforcement at all, so nothing is being blocked wrongly. Recapture under the current
 floors, or train the Isolation Forest on rows from this deployment, and see
 [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling). Once the training set and the
 floors agree the flag rate falls: in the lab it was 0.3% to 1.2% of Normal
@@ -463,17 +472,19 @@ succeeded. Updating fixes it.
 
 ## A Record Shows n/a, or an Entropy of Zero
 
-`n/a` means the value was never measured, and is correct rather than a fault.
-A release has no rate, because releasing an address is not an observation of
-traffic. An address you blocked by hand has none either. A window verdict with
-no single dominant sender has no source rate to attribute.
+`n/a` means the value was not measured at all; this is correct, and not
+a fault. A release has no rate, because releasing an address is not an
+observation of traffic. An address you blocked by hand has none either.
+A window verdict with no single dominant sender has no source rate to
+attribute.
 
-An entropy of exactly `0.0000` on a row written **before 1.0.1** means the same
-thing, unknown, but was stored as a number. Zero entropy otherwise means traffic
-concentrated on a single source, so on those older rows it reads as the opposite
-of what may have happened. From 1.0.1 onward an unmeasured entropy is recorded
-as unmeasured, and the value that is recorded comes from the window that drove
-the action rather than from whichever host reported most recently.
+An entropy of exactly `0.0000` on a row written **before 1.0.1** means
+the same thing, unknown, but was stored as a number. Zero entropy
+otherwise means traffic concentrated on a single source, so on those
+older rows it reads as the opposite of what may have happened. From
+1.0.1 onward an unmeasured entropy is recorded as unmeasured. The value
+that is recorded comes from the window that drove the action, regardless
+of which host reported most recently.
 
 Existing rows were not rewritten, because the correct value for them cannot be
 recovered.
@@ -497,7 +508,7 @@ sudo systemctl restart ddos-stage1
 
 ## Cannot Log In
 
-There is no default account. If one was never created:
+There is no default account. If one has not been created yet:
 
 ```bash
 cd stage2
@@ -520,8 +531,8 @@ Include the output of `systemctl status` for both services, the relevant
 journal extract, a capture status line, your `ExecStart` line, and your
 distribution and kernel version.
 
-Redact real addresses if you would rather not publish them, but say what you
-replaced them with so the report still makes sense.
+Redact your own addresses if you would rather not publish them, but say
+what you replaced them with so the report still makes sense.
 
 Security vulnerabilities go through the process in `SECURITY.md`, not the issue
 tracker.

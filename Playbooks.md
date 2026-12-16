@@ -11,12 +11,12 @@ repository's
 
 What a playbook can do that the tiers alone cannot:
 
-- Escalate a target over time without an operator watching and acting by
-  hand ("if this host is still under attack five windows from now, take
-  it to the next tier").
+- Escalate a target over time without an operator watching and acting
+  by hand. For example: if this host is still under attack five
+  windows from now, take it to the next tier.
 - Fire an [alert](Configuration-Alerts) as a scripted step, timed
-  however you want, on top of the one baseline alert the system already
-  sends on a DDoS verdict.
+  however you want. This is on top of the one baseline alert the
+  system already sends on a DDoS verdict.
 - Generate an incident report the moment the trigger fires, without
   waiting for someone to pull one by hand from the dashboard's Incident
   Response page.
@@ -38,9 +38,9 @@ host.
 | `persistence` | This host has been classified as under attack for at least `consecutive_windows` windows in a row |
 | `scale` | At least `min_hosts_simultaneously` protected hosts are under attack in the same window |
 
-At most one run is in progress per `(playbook, host)` pair at a time, so
-a still-firing trigger cannot spawn a second, duplicate run against the
-same host.
+At most one run is in progress per `(playbook, host)` pair at a time.
+So a still-firing trigger cannot spawn a second, duplicate run against
+the same host.
 
 ## Stages
 
@@ -65,8 +65,9 @@ protected host (`all`), set once and validated when you save it.
 ## Building one
 
 Both the form builder and the JSON/YAML text editor on `/playbooks.html`
-read and write the same one definition document, so a hand edited
-definition stays within what the form itself could have produced.
+read and write the same one definition document. A hand edited
+definition therefore stays within what the form itself could have
+produced.
 
 ```json
 {
@@ -80,26 +81,30 @@ definition stays within what the form itself could have produced.
 ```
 
 That example notifies immediately and escalates to tier 2 a minute
-later if the attack is still going. Two more ready-to-use patterns,
-"only act once an attack has actually persisted" and "react to a
-coordinated event across several hosts at once," are in
-[docs/playbooks.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/playbooks.md#example-playbooks-to-test-with).
+later if the attack is still going.
+
+Two more ready-to-use patterns are in
+[docs/playbooks.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/playbooks.md#example-playbooks-to-test-with):
+"only act once an attack has actually persisted," and "react to a
+coordinated event across several hosts at once."
 
 ## Run history and incident reports
 
-`/playbooks.html` shows run history (running, completed, or cancelled,
-which stage it's on, why it started) with each run's own event list
-expandable inline, and the reports a `report` stage has generated so
-far.
+`/playbooks.html` shows run history: running, completed, or
+cancelled, which stage it's on, and why it started. Each run's own
+event list expands inline, alongside the reports a `report` stage has
+generated so far.
 
 ![The dashboard's Playbooks page: configured playbooks with enable/disable and edit controls, and run history below showing each run's host, source, status, and start time](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/images/dashboard-playbooks.png?raw=true)
 
-Since 1.8.0, the incident report on the
-[Incident Response](Dashboard#incident-response) page, and any report a
-`report` stage generates, gains two sections on top of its existing
-content: a **timeline** of which stage fired when and against which
-source or host, and a **per-source detail table** (first seen, last
-seen, peak rate, current enforcement status) for the incident's
+Since 1.8.0, two new sections appear on top of existing content. This
+applies both to the incident report on the
+[Incident Response](Dashboard#incident-response) page, and to any
+report a `report` stage generates.
+
+A **timeline** shows which stage fired when, and against which source
+or host. A **per-source detail table** shows first seen, last seen,
+peak rate, and current enforcement status, for the incident's
 duration.
 
 ## API reference

@@ -60,7 +60,7 @@ Each window is labelled:
 | Label | Meaning |
 |---|---|
 | Normal | Traffic consistent with the learned baseline |
-| Flash Crowd | A real surge, high volume but well distributed |
+| Flash Crowd | A legitimate surge, high volume but well distributed |
 | DDoS | High volume and concentrated |
 | Anomalous | Doesn't look like an attack, but doesn't look like anything the model has seen either |
 
@@ -70,29 +70,29 @@ sending heavily. Volume alone cannot tell them apart.
 
 Anomalous comes from a second model, an Isolation Forest, running
 alongside the classifier on every window. It answers a different
-question: not what class does this traffic look like, but does it look
-like anything the training data contained at all. A window the
-classifier reads as Normal or Flash Crowd, but that looks unlike
-anything either model was shown, is relabelled Anomalous for display and
-logging. It does not drive blocking or rate limiting on its own; it is a
-flag for a human to look at, not an enforcement decision.
+question: does this traffic look like anything the training data
+contained at all, independent of which class it would otherwise be
+scored as. A window the classifier reads as Normal or Flash Crowd, but
+that looks unlike anything either model was shown, is relabelled
+Anomalous for display and logging. It does not drive blocking or rate
+limiting on its own; it is a flag for a human to look at.
 
 ### Egress View
 
 If an egress interface is configured, the overview also shows what arrived
 against what was forwarded. The difference is what enforcement actually dropped.
 
-Without an egress interface this reads as unavailable rather than zero, because
-nothing was measured.
+Without an egress interface this reads as unavailable, since nothing was
+measured, and is kept distinct from a measured zero.
 
 ## Active Flows
 
 Every source currently sending to a protected host, with its rate, destination,
 port, protocol, and enforcement status.
 
-The filter narrows to Normal, Flash Crowd, or DDoS. A flow's classification is
-its *destination's* classification, since the classifier scores traffic per
-protected host rather than per individual flow. Flows toward a host with no
+The filter narrows to Normal, Flash Crowd, or DDoS. A flow's classification
+is its *destination's* classification, since the classifier scores traffic
+per protected host as a whole. Flows toward a host with no
 metrics yet stay unclassified and appear only under All. An Anomalous
 destination shows its own badge here too, though it has no dedicated
 filter button; it appears under All.
@@ -105,8 +105,9 @@ immediately.
 A live graph of what is talking to what. Nodes are addresses, edges are flows,
 and edge weight follows rate. Node colour shows role and enforcement state.
 
-Positions persist across refreshes, so the graph animates as traffic changes
-rather than rearranging itself every few seconds. Nodes can be dragged.
+Positions persist across refreshes, so the graph animates smoothly as
+traffic changes, without rearranging itself every few seconds. Nodes
+can be dragged.
 
 ## Traffic
 
@@ -116,15 +117,15 @@ want to read exact numbers or find one specific address.
 
 ### What These Two Draw Under Load
 
-An attack can involve more senders than any screen can usefully show, and both
-views redraw continuously. Each one therefore draws the busiest flows rather
-than all of them, and says so in its header when it has left anything out.
+An attack can involve more senders than any screen can usefully show, and
+both views redraw continuously. Each one draws only the busiest flows, and
+says so in its header when it has left anything out.
 
-How many that is depends on the size of the panel, so a large display shows
-proportionally more than a laptop rather than both being held to the same
-budget. Flows are combined per source and destination before ranking, so an
-address spread across many ports is judged on its total rather than on whichever
-single flow happened to be largest.
+How many that is depends on the size of the panel: a large display shows
+proportionally more than a laptop, since neither is held to a fixed
+budget. Flows are combined per source and destination before ranking, so
+an address spread across many ports is judged on its combined total
+across every port, its full footprint, when ranking which flows to show.
 
 If you need an address that is not shown, the Traffic table sorts, and the
 Event Log holds every address that was actually actioned.
@@ -135,7 +136,8 @@ Every network interface on the gateway with its address, MAC, link state, and
 whether it is in promiscuous mode.
 
 The interfaces the sensor is actually capturing on are identified from the
-service unit, so this reflects what is configured rather than what is assumed.
+service unit, reading the live configuration directly, with no guessing
+involved.
 
 ## Firewall
 
@@ -144,46 +146,47 @@ Three things live here.
 **Blocked addresses**, dropped outright, with time remaining on each entry.
 Entries expire on their own so a mistake heals without intervention.
 
-**Rate limited addresses**, throttled to the configured cap rather than
-dropped.
+**Rate limited addresses**, throttled to the configured cap, a softer
+response than an outright drop.
 
-**The whitelist**, never enforced against at any tier.
+**The whitelist**, excluded from enforcement at every tier.
 
-The enforcement tuning described in [Configuration](Configuration) is editable
-here too.
+The enforcement tuning described in
+[Configuration-Enforcement](Configuration-Enforcement) is editable here too.
 
-Everything shown is read directly from the kernel ipsets, not from a cached
-copy, so it is what is actually in force.
+Everything shown is read directly from the kernel ipsets, live, rather
+than from a cached copy, so it reflects what is actually in force.
 
 ## Targets
 
 The protected hosts. Adding one tells Stage 2 to track and report on that
 address.
 
-This does not change what the sensor captures. The capture filter comes from
-the service unit, and a target added here that the sensor is not filtering for
-will simply never show traffic. The two need to stay in step.
+This does not change what the sensor captures. The capture filter comes
+from the service unit. A target added here that the sensor is not
+filtering for shows no traffic at all. The two need to stay in step.
 
 ## Event Log
 
-Every enforcement action: what was done, to which source, on behalf of which
-protected host, at what rate, and how the window was classified.
+Every enforcement action: what was done, to which source, on behalf of
+which protected host, at what rate, and how the window was classified.
 
-The rate recorded is that individual source's own rate, not the window total.
+The rate recorded is that individual source's own rate, separate from the
+window total.
 
 `Rate Limited` and `Rate Limited (Flash Crowd)` are both capped the same
 way but mean different things: the first is a DDoS verdict, the second is
-the dominant source of a window judged a legitimate flash crowd, capped as
-a precaution rather than as enforcement.
+the dominant source of a window judged a legitimate flash crowd, capped
+as a precaution; no DDoS verdict is involved.
 
 ## Alerts
 
 Discord, Email, Telegram (1.8.0), and Custom Webhook (1.8.0) configuration,
 each independently enabled, with a test button for each so you can confirm
-delivery without waiting for a real attack. See
-[Configuration](Configuration#alerts) for what each channel needs.
+delivery without needing a live attack. See
+[Configuration-Alerts](Configuration-Alerts) for what each channel needs.
 
-A credential field is never sent back to the browser. It shows whether one
+A credential field is not sent back to the browser. It shows whether one
 is set, and typing a new value replaces it.
 
 ## Auto Label
@@ -198,17 +201,17 @@ clears the queue; Discard clears it without merging anything. The staged rows
 are shown 500 to a page (since 1.6.0), with Previous and Next buttons under
 the table and a "Rows 1 to 500 of N" line. Paging changes only what is
 displayed, and Merge and Discard still apply to every staged row. Both act
-on the whole staged file at once, not a selection, since every pending
-alert points at the same shared queue. See
-[Configuration](Configuration#automatic-labeling) for `TRAINING_CSV_PATH`,
-required for Merge to be available at all.
+on the whole staged file at once, since every pending alert points at the
+same shared queue, so neither offers a per-row selection. See
+[Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling)
+for `TRAINING_CSV_PATH`, required for Merge to be available at all.
 
 ## Users
 
-Add accounts, change passwords, remove accounts. Each of these three actions
-requires re entering your own current password first, verified against your
-own stored hash, so a session cookie alone is never enough to take over an
-account.
+Add accounts, change passwords, remove accounts. Each of these three
+actions requires re entering your own current password first, verified
+against your own stored hash. A session cookie alone is not enough on its
+own to take over an account.
 
 The last remaining account cannot be deleted, since that would lock everyone
 out with no recovery path short of running `setup_admin.py` on the machine.
@@ -219,7 +222,7 @@ active sessions.
 ## Playbooks
 
 Since 1.8.0. A second, optional layer on top of the four
-[enforcement tiers](Configuration#enforcement-tiers): configure a
+[enforcement tiers](Configuration-Enforcement#enforcement-tiers): configure a
 trigger (a tier reached, an attack persisting for N windows, N hosts
 under attack at once) and a sequence of timed stages (escalate, send an
 alert, generate an incident report) that fires on top of the tiers,
@@ -249,9 +252,9 @@ All timestamps in the report are UTC.
 ## Keeping Current
 
 The dashboard polls every two seconds, and the sensor reports on a matching
-heartbeat, so a quiet host's figures are never more than a couple of seconds
-behind. A host under attack updates faster still, because every flagged window
-reports immediately.
+heartbeat, so a quiet host's figures stay within a couple of seconds of
+current. A host under attack updates faster still, because every flagged
+window reports immediately.
 
 If a page shows stale data or stops updating, see
 [Troubleshooting](Troubleshooting).

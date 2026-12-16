@@ -14,17 +14,17 @@ To capture labelled data for retraining the classifier:
 
 Labels are 0 for normal, 1 for flash crowd, 2 for DDoS. In this mode every
 post warm up window is written to the CSV, including the ones that are not
-anomalous. Run at least two independent sessions per traffic class (kill
-and restart the sensor between them; a single process flipping labels
-shares one baseline draw across all of them). Then train with
+anomalous. Run at least two independent sessions per traffic class, killing
+and restarting the sensor between them. A single process flipping labels
+shares one baseline draw across all of them. Then train with
 `bash scripts/train.sh`, which prompts for the CSV and trains the
 RandomForest, the Isolation Forest, or both. You can also run
 `stage2/train.py` and `stage2/train_isolation_forest.py` directly, if you
 want to run one without the prompts.
 
-Traffic generator timing matters as much as the labels. A load tool that
-paces every request on a fixed interval, or a flood tool run unpaced,
-produces almost no window to window variation in the smoothed rate. That
+Traffic generator timing matters as much as the labels. A load tool
+paced on a fixed interval produces almost no window to window variation
+in the smoothed rate. So does a flood tool run unpaced. That
 teaches the model "this traffic is mechanically regular," burying the
 class signature you actually want captured. Randomise wait times and vary
 the active source count over the session.
@@ -43,31 +43,33 @@ shorten or skip that sweep:
 | `FLOD_CONTAMINATIONS` | `train_isolation_forest.py` | Same, for contamination values |
 | `FLOD_MAX_LEAF_NODES` | `train_second_model.py` | Same, for `max_leaf_nodes` (`None` allowed for unlimited leaves) |
 
-Leave any of them unset while running by hand at a terminal and the
-script prompts for a value, so running one by hand also avoids the full
-default sweep.
+Leave any of them unset while running by hand at a terminal, and the
+script prompts for a value. Running one by hand this way also avoids
+the full default sweep.
 
 The periodic retrain job (`ddos-stage2-retrain.service`/`.timer`, set up by
 `scripts/install.sh` when it's given a training CSV) runs all three
 scripts unattended with none of these set. Since 1.11.0, each script
 caches the hyperparameter it swept in `<model_path>.hyperparams.json` next
 to the model file. An unattended run that finds a cache there skips the
-sweep and fits directly at the cached value, the same fast path
+sweep and fits directly at the cached value. That is the same fast path
 `FLOD_MAX_DEPTHS` and its siblings give a manual run. Only the first
 unattended run after a fresh install, or after deleting the cache file,
-pays for the full sweep; every cycle after that is a single fit. Set
-`FLOD_FORCE_RESWEEP=1` on the retrain service to force a fresh sweep on
-its next run, for example after a known shift in the training data's
-distribution, then unset it again so later cycles go back to reusing
-whatever that sweep picks.
+pays for the full sweep. Every cycle after that is a single fit.
+
+Set `FLOD_FORCE_RESWEEP=1` on the retrain service to force a fresh sweep
+on its next run, for example after a known shift in the training data's
+distribution. Unset it again afterward so later cycles go back to
+reusing whatever that sweep picks.
 
 ## Automatic Labeling
 
 Since 1.3.0. Manual labeling above needs a person running a deliberate
-capture session. Most traffic is captured passively during normal
-operation instead: Isolation Forest flagged windows, windows seen before
-any RandomForest exists on a fresh deployment, and, since 1.5.0, windows
-the RandomForest confidently calls DDoS. None of that has a path to
+capture session. Most traffic is instead captured passively during
+normal operation: Isolation Forest flagged windows, and windows seen
+before any RandomForest exists on a fresh deployment. Since 1.5.0 this
+also includes windows the RandomForest confidently calls DDoS. None of
+that has a path to
 labeled training data otherwise. `stage2/auto_label.py`, run periodically
 by `ddos-stage2-auto-label.timer`, closes that gap without trusting a
 model's opinion of itself.
@@ -85,13 +87,15 @@ A captured row is only auto-labeled once:
   class, whatever a model reports.
 
 Anything that does not clear every check stays exactly where it is, for
-the next run or for a person to review by hand, same as it works today.
-Staged rows land in `auto_labeled_capture.csv` for review first. Merge
-them into your training CSV yourself once you are satisfied, following the
-same clean rule as a manual capture above. Or do it from the dashboard's
-Auto Label page: a completed run with rows to review shows up there as a
-timestamped alert, with a matching badge on every other page's sidebar.
-Merge and Discard buttons there do the same thing this section describes,
+the next run or for a person to review by hand. That is how it works
+today. Staged rows land in `auto_labeled_capture.csv` for review first.
+Merge them into your training CSV yourself once you are satisfied,
+following the same clean rule as a manual capture above.
+
+Or do it from the dashboard's Auto Label page. A completed run with
+rows to review shows up there as a timestamped alert, with a matching
+badge on every other page's sidebar. Merge and Discard buttons there do
+the same thing this section describes,
 from a browser, with no terminal needed. Merge needs `TRAINING_CSV_PATH`
 set, the same value `--training-csv` below sets for you; without it, Merge
 is disabled on the page and Discard still works.
@@ -118,16 +122,16 @@ Forest, and the second model together against the CSV you name, on
 sudo bash scripts/update.sh --training-csv /path/to/training_data.csv --retrain-interval 7d
 ```
 
-No default path is guessed. Point it at whatever CSV you already maintain
-by hand; the retrain job does not need or use the passively captured,
-unlabeled rows this whole feature exists to eventually produce. It only
-uses your own reviewed and merged training data.
+No default path is guessed. Point it at whatever CSV you already
+maintain by hand. The retrain job does not need or use the passively
+captured, unlabeled rows this whole feature exists to eventually
+produce. It only uses your own reviewed and merged training data.
 
 The same `--training-csv` value is also the file the dashboard's Merge
 button appends to, so a merge lands in the data the next retrain reads.
 Point it at a file you are prepared to grow. `update.sh` rewrites the
-service unit on every run and sets the path only when the flag is
-present, so running it without `--training-csv` turns Merge off until you
+service unit on every run, setting the path only when the flag is
+present. Running it without `--training-csv` turns Merge off until you
 pass the flag again.
 
 **Capture under the tuning you deploy.** The Isolation Forest fits on
@@ -141,21 +145,23 @@ without comparing those two columns first.
 
 **How confident is confident.** The threshold is
 `AUTO_LABEL_CONFIDENCE_THRESHOLD` (default 0.90). A shallow Random Forest
-cannot report high probabilities on some traffic shapes; at a depth of 3,
-a large share of DDoS windows sit just under it. Since 1.6.1 `train.py`
-measures, for every tree depth, how often the model's correct answers on
-held-out sessions reach the threshold. Among the depths that tie on
-accuracy it prefers the one that reaches the threshold more often (depth
-6 on the lab training set, where depth 3 was chosen before). If runs stage
-far fewer DDoS rows than the capture file suggests, see
+cannot report high probabilities on some traffic shapes. At a depth of
+3, a large share of DDoS windows sit just under it. Since 1.6.1
+`train.py` measures, for every tree depth, how often the model's correct
+answers on held-out sessions reach the threshold. Among the depths that
+tie on accuracy, it prefers the one reaching the threshold more often.
+That was depth 6 on the lab training set, where depth 3 was chosen
+before.
+
+If runs stage far fewer DDoS rows than the capture file suggests, see
 [Troubleshooting](Troubleshooting#auto-labeling-always-reports-zero-rows).
 
-**What the capture files hold.** `ddos_capture.csv` receives only windows
-the Random Forest called DDoS, and `anomalous_capture.csv` only windows
-the Isolation Forest flagged. Ordinary Normal and Flash Crowd windows go
-into neither, so a run stages mostly DDoS rows; Normal and Flash Crowd
-rows have to come from your own captures. From 1.6.1 a window with no
-traffic at all is not written to the anomalous capture.
+**What the capture files hold.** `ddos_capture.csv` receives only
+windows the Random Forest called DDoS. `anomalous_capture.csv` receives
+only windows the Isolation Forest flagged. Ordinary Normal and Flash
+Crowd windows go into neither, so a run stages mostly DDoS rows.
+Normal and Flash Crowd rows have to come from your own captures. From 1.6.1 a
+window with no traffic at all is not written to the anomalous capture.
 
 **Stage 2 settings.** These are environment variables on the
 `ddos-stage2` service. `update.sh` rewrites the unit file on every run, so

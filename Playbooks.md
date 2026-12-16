@@ -3,9 +3,9 @@
 Since 1.8.0. A playbook is a second, optional layer on top of the four
 enforcement tiers described in [Configuration-Enforcement](Configuration-Enforcement#enforcement-tiers).
 The tiers keep running automatically and unconditionally on every window,
-exactly as they do with zero playbooks configured. A playbook never
-replaces, gates, or delays that path; it only adds a second, separately
-triggered sequence of actions on top of it. Full design detail is in the
+exactly as they do with zero playbooks configured. A playbook leaves
+that path alone; it only adds a second, separately triggered sequence of
+actions on top of it. Full design detail is in the
 repository's
 [playbooks.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/playbooks.md).
 
@@ -17,13 +17,14 @@ What a playbook can do that the tiers alone cannot:
 - Fire an [alert](Configuration-Alerts) as a scripted step, timed
   however you want, on top of the one baseline alert the system already
   sends on a DDoS verdict.
-- Generate an incident report the moment the trigger fires, instead of
-  waiting to pull one by hand from the dashboard's Incident Response
-  page.
+- Generate an incident report the moment the trigger fires, without
+  waiting for someone to pull one by hand from the dashboard's Incident
+  Response page.
 
-A playbook is configured data, not code. Different deployments are
-expected to want different sequences, and writing a new playbook never
-changes how any existing traffic is already being enforced against.
+A playbook is configured data; no code change is needed to add one.
+Different deployments are expected to want different sequences. Writing
+a new playbook leaves how any existing traffic is already being enforced
+against unchanged.
 
 ## Triggers
 
@@ -49,12 +50,12 @@ stage fired. Three stage types:
 
 | Stage type | Action |
 |-|-|
-| `escalate` | Tier 1 or 2 (`target_tier`): blocks the run's attributed source. Tier 3 or 4: rate limits it. Calls the same enforcement functions the tiers themselves call, only changing *when* the action happens, never *what* the action is. |
+| `escalate` | Tier 1 or 2 (`target_tier`): blocks the run's attributed source. Tier 3 or 4: rate limits it. Calls the same enforcement functions the tiers themselves call, changing only *when* the action happens; *what* the action is stays identical. |
 | `notify` | Sends an alert through one configured channel (`channel`: `all`, `discord`, `email`, `telegram`, or `webhook`), in addition to the baseline alert the system already sends. |
-| `report` | Generates an incident report immediately (the same 6 hour window the Incident Response page uses) instead of waiting for an operator to pull one. |
+| `report` | Generates an incident report immediately (the same 6 hour window the Incident Response page uses), without an operator needing to pull one. |
 
 If a run's attributed source is unknown at escalate time, that stage
-records itself as skipped rather than escalating nobody.
+records itself as skipped; it does not escalate against an empty target.
 
 ## Scope
 
@@ -65,7 +66,7 @@ protected host (`all`), set once and validated when you save it.
 
 Both the form builder and the JSON/YAML text editor on `/playbooks.html`
 read and write the same one definition document, so a hand edited
-definition can never express anything the form couldn't have produced.
+definition stays within what the form itself could have produced.
 
 ```json
 {

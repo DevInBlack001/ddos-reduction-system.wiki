@@ -29,9 +29,9 @@ This is the part that most often goes wrong, so read it before installing.
 
 FLOD only sees traffic that is routed through it. If the traffic source and the
 protected host sit on the same bridge and the same subnet, they talk directly
-at Layer 2. The virtual switch forwards frames between their ports and the
-gateway never sees a single packet, even if it is configured as their default
-gateway.
+at Layer 2. The virtual switch forwards frames directly between their
+ports, so the gateway sees none of that traffic, even if it is configured
+as their default gateway.
 
 The working layout puts them in different subnets with the gateway routing
 between:
@@ -64,7 +64,7 @@ sudo bash scripts/install.sh --interface ens19 --victim-ips 10.0.0.3,10.0.0.4
 Replace the interface with your ingress interface and the addresses with the
 hosts you are protecting.
 
-To protect a whole subnet instead of a list:
+To protect a whole subnet with one flag:
 
 ```bash
 sudo bash scripts/install.sh --interface ens19 --victim-subnet 10.0.0.0/24

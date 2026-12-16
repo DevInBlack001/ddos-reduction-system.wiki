@@ -149,10 +149,10 @@ Configured on the dashboard's alerts page, stored in
 separate from your account password; getting one requires two factor
 authentication to be enabled on the account first.
 
-Alerts fire on classification changes into and out of an attack state, and on
-hard blocks, with repeats for the same address suppressed for as long as the
-block lasts. Soft rate limits do not alert, since under load they would be
-constant.
+Alerts fire on classification changes into and out of an attack state, and
+on hard blocks. Repeats for the same address are suppressed for as long as
+the block lasts. Soft rate limits do not alert, since under load they
+would be constant.
 
 There is a test button for each channel so you can confirm delivery
 without needing a live attack.

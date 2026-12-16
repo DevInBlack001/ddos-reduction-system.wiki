@@ -27,9 +27,9 @@ bar. If a protected host normally receives two packets per second, its
 learned baseline would otherwise let ten packets per second look like a
 flood.
 
-`block_hysteresis_windows` applies only to hard blocks. Rate limiting skips
-that gate: throttling a legitimate source is recoverable, and blocking one
-is not, so the softer tier does not need the same delay.
+`block_hysteresis_windows` applies only to hard blocks. Rate limiting
+skips that gate: throttling a legitimate source is recoverable, while
+blocking one is not. The softer tier does not need the same delay.
 
 Changing `ratelimit_hashlimit_pps` rewrites the live iptables rule, since
 the cap is part of the rule itself and cannot be edited in place.

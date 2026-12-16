@@ -4,11 +4,13 @@
 > [Configuration 0.x](Configuration-0x).
 
 Settings live in three places: the Stage 1 service unit, the dashboard, and a
-few JSON files in `stage2/`. This page covers the Stage 1 sensor. See
-[Enforcement](Configuration-Enforcement) for tiers, the whitelist and shared
-addresses, [Auto-Labeling](Configuration-Auto-Labeling) for training,
-retraining and the confidence gate, and [Alerts](Configuration-Alerts) for
-Discord, Email, Telegram and the custom webhook.
+few JSON files in `stage2/`. This page covers the Stage 1 sensor.
+
+See [Enforcement](Configuration-Enforcement) for tiers, the whitelist, and
+shared addresses. See [Auto-Labeling](Configuration-Auto-Labeling) for
+training, retraining, and the confidence gate. See
+[Alerts](Configuration-Alerts) for Discord, Email, Telegram, and the custom
+webhook.
 
 ## Stage 1 Sensor
 
@@ -78,10 +80,10 @@ Raise them if any of the following applies.
 refuses to track the extra hosts at all; it does not slow down gradually.
 Size it to your host count with room to grow.
 
-**Your gateway carries more concurrent flows than the default.** This is the
-table that fills first, because a source reaching several destination ports
-takes one entry per port here and one entry in total in the source table. A
-flood from 2,200 addresses filled 27% of the default.
+**Your gateway carries more concurrent flows than the default.** This
+table fills first. A source reaching several destination ports takes
+one entry per port here, plus one entry in total in the source table.
+A flood from 2,200 addresses filled 27% of the default.
 
 **You have memory to spare and want accuracy under a wider flood.** Per CPU
 tables hold one value per core, so the cost scales with core count. The
@@ -119,22 +121,23 @@ covered in the project's detection notes.
 **`pcap`** is the default and works anywhere. Packets are copied to user
 space and parsed there.
 
-**`kernel`** runs the counting inside the kernel using XDP on ingress and TC
-on egress, so packets are counted in the driver path, before any copy to
-user space happens. Detection is identical either way: the kernel side only
+**`kernel`** runs the counting inside the kernel, using XDP on ingress
+and TC on egress. Packets are counted in the driver path before any
+copy to user space. Detection is identical either way: the kernel side only
 accumulates counts, and every decision still happens in user space.
 
-This has been measured directly. Run against
-the same traffic on the same hosts, with each backend learning its own
-baseline from scratch, and the two agree on entropy to within about 1% and
-on ingress packet counts to within about 6%. Base the choice on whether your
-interface supports XDP and whether the build toolchain is available; the two
-backends' accuracy is close enough that it should not be the deciding
-factor.
+This has been measured directly. Run against the same traffic on the
+same hosts, with each backend learning its own baseline from scratch.
+The two agree on entropy to within about 1%, and on ingress packet
+counts to within about 6%.
 
-The kernel maps have been checked under a flood at around 18,000 packets per
-second from roughly 2,200 addresses: the source table reached 3% of its
-capacity and the flow table 27%, with no errors recorded. See
+Base the choice on whether your interface supports XDP and whether the
+build toolchain is available. The two backends' accuracy is close
+enough that it should not be the deciding factor.
+
+The kernel maps have been checked under a flood at around 18,000 packets
+per second from roughly 2,200 addresses. The source table reached 3% of
+its capacity and the flow table 27%, with no errors recorded. See
 [Sizing For Your Network](#sizing-for-your-network) above for raising them.
 
 It needs the compiled object, which the installer builds and places at the
@@ -153,8 +156,8 @@ Kernel: XDP attached to 'eth0' in driver mode
 ```
 
 Driver mode is the fast path. On an interface whose driver has no XDP
-support the sensor falls back to a generic mode and says so; that still
-works but costs more per packet.
+support, the sensor falls back to a generic mode and says so. That
+still works, but costs more per packet.
 
 If the object is missing or the kernel rejects the programs, the sensor logs
 the reason and exits. It does not fall back silently to a degraded capture
@@ -185,15 +188,16 @@ restarting.
 
 ### Measuring The Right Values Automatically
 
-Start with the defaults. They are what the system was tested against, and
-the sensor relearns your traffic baseline continuously on its own, so most
-installs can leave them alone.
+Start with the defaults. They are what the system was tested against.
+The sensor also relearns your traffic baseline continuously on its own,
+so most installs can leave them alone.
 
 **You are not expected to re tune as traffic changes.** The mean and
-standard deviation are relearned continuously with a bounded recency window,
-so ordinary variation across a day or a season is absorbed without
-intervention. These settings matter only when the measured statistic goes
-degenerate; they are not something to hand-tune per network.
+standard deviation are relearned continuously with a bounded recency
+window. Ordinary variation across a day or a season is absorbed
+without intervention this way. These settings matter only when the
+measured statistic goes degenerate; they are not something to
+hand-tune per network.
 
 When you do need to change them, do not guess. `scripts/calibrate.py` reads
 the sensor's own log and works the values out from what your network
@@ -228,11 +232,12 @@ sudo python3 scripts/calibrate.py --auto-debug --apply
 **Run it on traffic you know is normal.** It skips windows the sensor
 flagged, and the ten that follow each one, but it cannot distinguish a busy
 afternoon from a slow attack. It warns when more than a quarter of the
-sample was flagged; that means the sample was not peacetime, and the
+sample was flagged. That means the sample was not peacetime, and the
 numbers should not be trusted.
 
-If it sits without producing anything, it will tell you why: either a host
-is still warming up (and it names which, and how far along), or nothing is
+If it sits without producing anything, it will tell you why. Either a
+host is still warming up (and it names which, and how far along), or
+nothing is
 being logged at debug level at all. `--auto-debug` checks right after
 restart that the log level actually reached the service. That catches a
 misconfigured log level immediately, before the collection has a chance to
@@ -273,26 +278,29 @@ hosts behind it. Its address usually sits in the same range, so
 --victim-ips 192.0.2.10,192.0.2.11,192.0.2.12
 ```
 
-Including a gateway costs you twice. Its spread sets the floors for
-everyone, so every protected target is measured against a figure taken from
-infrastructure traffic, regardless of its own kind of traffic. And because those floors
-fit it badly, it flags continuously, which means the enforcement tiers start
-throttling whatever talks to it. On a gateway that is the operators.
+Including a gateway costs you twice. Its spread sets the floors for everyone. Every protected target is then
+measured against a figure taken from infrastructure traffic, regardless
+of its own kind of traffic. And
+because those floors fit it badly, it flags continuously. That means
+the enforcement tiers start throttling whatever talks to it, which on a
+gateway is the operators.
 
-The symptom is a host flagging a large share of its windows on rate while
-entropy stays near maximum and source concentration stays low. That
-combination describes well distributed legitimate traffic.
-In one case, removing a single such host from a four target set took the
-other three from about a fifth of their windows flagged down to none.
+The symptom is a host flagging a large share of its windows on rate
+while entropy stays near maximum and source concentration stays low.
+That combination describes well distributed legitimate traffic.
+
+In one case, removing a single such host from a four target set
+mattered a lot. It took the other three from about a fifth of their
+windows flagged down to none.
 
 If the gateway itself needs protecting, it needs its own baseline, which
 means its own sensor.
 
 If `--victim-ips` is present, `--victim-subnet` is ignored, so there is no
 need to remove it. If you remove the subnet without adding a list, though,
-the sensor has no configured targets at all: the kernel backend refuses to
-start, and the libpcap backend falls back to tracking every destination it
-sees. Check the startup line to confirm what it resolved:
+the sensor has no configured targets at all. The kernel backend refuses
+to start; the libpcap backend falls back to tracking every destination
+it sees. Check the startup line to confirm what it resolved:
 
 ```bash
 journalctl -u ddos-stage1 --no-pager -o cat | grep 'thread started'
@@ -346,23 +354,24 @@ Then:
   something like a third of the observed spread, low enough that
   `mean - k * sigma` still sits below the lowest ordinary reading.
 - **Rate sigma floor.** Same idea in pps. It exists so a near idle host
-  does not get an absurdly low bar; if your quietest protected host
-  normally sees a few pps, a floor of 50 means ten pps cannot look like a
-  flood.
+  does not get an absurdly low bar. If your quietest protected host
+  normally sees a few pps, a floor of 50 means ten pps cannot look like
+  a flood.
 - **Entropy minimum packets.** Note how many packets a single ordinary
   client sends in one window, and set this well above it.
 
-**Confirm afterwards.** A correct setting shows up as ordinary windows no
-longer being flagged, while the anomaly lines that remain have a wide
-margin between the measured value and the boundary. A flagged window whose
-value sits a thousandth below its boundary is noise; one at `h=0.0007`
-against a boundary of `0.94` is a clear attack signal.
+**Confirm afterwards.** A correct setting shows up as ordinary windows
+no longer being flagged. The anomaly lines that remain should have a
+wide margin between the measured value and the boundary. A flagged
+window whose value sits a thousandth below its boundary is noise.
+One at `h=0.0007` against a boundary of `0.94` is a clear attack signal.
 
 **Which direction is dangerous.** Too sensitive is loud and self
 correcting: the journal fills with anomalies and you notice within
-minutes. Too insensitive is silent, and you find out during an incident.
-When unsure, err toward more sensitive and let the enforcement tiers below
-absorb the noise: a rate limit is reversible, and a missed flood is not.
+minutes. Too insensitive is silent, and you find out during an
+incident. When unsure, err toward more sensitive and let the
+enforcement tiers below absorb the noise. A rate limit is reversible,
+and a missed flood is not.
 
 The sensor prints every tuning value in force at startup and warns about
 settings that would stop detection working. Check that line after any
@@ -395,11 +404,11 @@ the measured entropy barely below its boundary:
 ANOMALY window 34 | flags=0x02 | h=0.9533 (boundary=0.9579) | dom_ratio=0.200
 ```
 
-A margin that small, with dominance low, means traffic is well spread and
-the boundary has collapsed onto the mean. That happens when the sensor
-learned its baseline during a period of unusually uniform traffic: the
-standard deviation comes out near zero, so roughly half of ordinary windows
-fall below their own mean and get flagged.
+A margin that small, with dominance low, means traffic is well spread
+and the boundary has collapsed onto the mean. That happens when the
+sensor learned its baseline during a period of unusually uniform
+traffic: the standard deviation comes out near zero. Roughly half of
+ordinary windows then fall below their own mean and get flagged.
 
 Raising `--entropy-sigma-floor` widens the gap. Compare the entropy figures
 in your own journal over a quiet period. If they range across 0.85 to 0.99,
@@ -441,15 +450,18 @@ learning while they keep firing.
 
 ### Drift vs. an Attack Spike (V11)
 
-`--max-baseline-freeze-windows` is a backstop: once a target has stayed
-frozen that long, current traffic is accepted as the new baseline whether
-or not it is still flagged. V11 adds a second, usually faster, way out of
-the same freeze: a slow accumulator (`--slow-welford-max-n`) that keeps
-updating every window even while the fast one is frozen.
+`--max-baseline-freeze-windows` is a backstop. Once a target has
+stayed frozen that long, current traffic is accepted as the new
+baseline, whether or not it is still flagged.
 
-When the fast mean settles within `--drift-gap-tolerance` of the slow mean
-for `--drift-confirm-windows` consecutive windows, that gap is accepted as
-drift in the traffic itself, separate from an attack. Validated on the
+V11 adds a second, usually faster, way out of the same freeze: a slow
+accumulator (`--slow-welford-max-n`). It keeps updating every window
+even while the fast one is frozen.
+
+When the fast mean settles within `--drift-gap-tolerance` of the slow
+mean for `--drift-confirm-windows` consecutive windows, that gap is
+accepted as drift in the traffic itself. It is treated as separate
+from an attack. Validated on the
 gateway VM with `traffic-gen/scenarios/poison_ramp`: an attack-magnitude
 ramp stayed frozen for the whole run and did not trigger this path. A much
 smaller deviation on another host converged and was accepted within 20

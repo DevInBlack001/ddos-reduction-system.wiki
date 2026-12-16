@@ -27,7 +27,7 @@ The installer handles the package dependencies itself, but for reference:
 The last row is for the kernel level capture backend. The installer sets it up
 when the pieces are available, choosing versions that match what your
 distribution ships. If they are not, the sensor still installs and runs using
-the standard capture path, and the installer says so rather than failing.
+the standard capture path, and the installer reports this; it does not fail.
 
 ## Network Placement
 
@@ -35,9 +35,9 @@ This is the part that most often goes wrong, so read it before installing.
 
 FLOD only sees traffic that is routed through it. If the traffic source and the
 protected host sit on the same bridge and the same subnet, they talk directly
-at Layer 2. The virtual switch forwards frames between their ports and the
-gateway never sees a single packet, even if it is configured as their default
-gateway.
+at Layer 2. The virtual switch forwards frames directly between their
+ports, so the gateway sees none of that traffic, even if it is configured
+as their default gateway.
 
 The working layout puts them in different subnets with the gateway routing
 between:
@@ -70,7 +70,7 @@ sudo bash scripts/install.sh --interface ens19 --victim-ips 10.0.0.3,10.0.0.4
 Replace the interface with your ingress interface and the addresses with the
 hosts you are protecting.
 
-To protect a whole subnet instead of a list:
+To protect a whole subnet with one flag:
 
 ```bash
 sudo bash scripts/install.sh --interface ens19 --victim-subnet 10.0.0.0/24
@@ -80,7 +80,7 @@ sudo bash scripts/install.sh --interface ens19 --victim-subnet 10.0.0.0/24
 |---|---|
 | `--interface <IFACE>` | Ingress interface to capture on |
 | `--victim-ips <IPs>` | Comma separated list of protected hosts |
-| `--victim-subnet <CIDR>` | Protect an entire range instead |
+| `--victim-subnet <CIDR>` | Protect an entire range |
 | `--no-service` | Skip systemd unit installation |
 | `--training-csv <path>` | Installs `ddos-stage2-retrain.service`/`.timer`, retraining the RandomForest, Isolation Forest, and second model together against this CSV on a schedule. Not installed by default, since no path is right for every deployment. |
 | `--retrain-interval <duration>` | How often the retrain timer fires, default `7d`. Only meaningful with `--training-csv` |
@@ -97,27 +97,27 @@ for how each retrain cycle picks its hyperparameters.
 ### What It Does
 
 1. Installs system packages
-2. Installs the Rust toolchain into the invoking user's own `~/.cargo`, not
-   root's, and builds Stage 1 as that user rather than as root
+2. Installs the Rust toolchain into the invoking user's own `~/.cargo`,
+   separate from root's, and builds Stage 1 under that same user account
 3. Installs the built binary to `/usr/local/bin/ddos_stage1`
 4. Copies Stage 2's code and creates its Python virtual environment under
-   `/opt/flod/stage2`, root owned, not left in the checkout: the account
-   that ran `git clone` should not be able to modify the code or the venv
-   the root owned service later trusts and executes
+   `/opt/flod/stage2`, root owned. The account that ran `git clone` cannot
+   modify the code or the venv that the root owned service later trusts
+   and executes, since it lives outside the checkout entirely
 5. Creates `/var/lib/flod`, also root owned, for the database, the trained
    models, and Stage 2's JSON configuration
 6. Generates a self signed TLS certificate in `/etc/ddos_stage2/tls`
 7. Writes systemd units for both services
 
-The checkout itself is left as source only after this. Stage 2 runs from
-`/opt/flod/stage2`, never from the directory you cloned into.
+The checkout itself is left as source only after this. Stage 2 always
+runs from `/opt/flod/stage2`, independent of the directory you cloned into.
 
 ## Create the Administrator Account
 
 There is no default password. The account must be created before the dashboard
-will let anyone in. `install.sh` already does this as its last step, but to
+will let anyone in. `install.sh` already does this as its last step. To
 do it again later, run it the same way the installer does, against the
-installed copy, not the checkout:
+installed copy at `/opt/flod/stage2`:
 
 ```bash
 sudo DB_PATH=/var/lib/flod/stage2.db /opt/flod/stage2/venv/bin/python3 /opt/flod/stage2/setup_admin.py
@@ -151,10 +151,10 @@ warn on first connect. That is expected. Click through, or replace
 `/etc/ddos_stage2/tls/cert.pem` and `key.pem` with a certificate issued for
 that host.
 
-If no certificate exists, Stage 2 refuses to start rather than fall back to
-plain HTTP, since credentials and session cookies would otherwise travel
-unencrypted. Setting `FLOD_ALLOW_INSECURE_HTTP=1` opts back into plain HTTP
-explicitly, for a trusted lab network or local testing only.
+If no certificate exists, Stage 2 refuses to start. It does not fall back
+to plain HTTP, since credentials and session cookies would otherwise
+travel unencrypted. Setting `FLOD_ALLOW_INSECURE_HTTP=1` opts back into
+plain HTTP explicitly, for a trusted lab network or local testing only.
 
 ## Verify It Is Working
 
@@ -189,8 +189,9 @@ flag anything. Until it finishes, no enforcement happens by design.
 ## Optional: Calibrate The Detection
 
 The defaults work, and the sensor relearns your traffic baseline on its own, so
-this is not a required step. If ordinary traffic starts getting flagged, let
-the system measure your network rather than guessing at values:
+this is not a required step. If ordinary traffic starts getting flagged,
+run this so the system measures your network directly, in place of a
+guessed value:
 
 ```bash
 sudo python3 scripts/calibrate.py --auto-debug --apply
@@ -215,9 +216,9 @@ from the code, so re-running the installer or the updater does not touch
 your accounts or history.
 
 If you sync your own checkout to the machine before running the
-installer or updater (rather than cloning directly on it), exclude your
-local build artifacts and virtual environment so they are not copied
-somewhere they do not belong:
+installer or updater, as an alternative to cloning directly on it,
+exclude your local build artifacts and virtual environment so they are
+not copied somewhere they do not belong:
 
 ```bash
 rsync -avh --exclude="venv" --exclude="target" --exclude=".git" \
@@ -225,9 +226,9 @@ rsync -avh --exclude="venv" --exclude="target" --exclude=".git" \
       ddos-reduction-system user@host:~/
 ```
 
-That copies source only. The installer or updater still does the real
-work of putting Stage 2 into `/opt/flod/stage2` and its state into
-`/var/lib/flod` on the target machine.
+That copies source only. The installer or updater still has to put
+Stage 2 into `/opt/flod/stage2` and its state into `/var/lib/flod` on
+the target machine.
 
 ## Uninstalling
 

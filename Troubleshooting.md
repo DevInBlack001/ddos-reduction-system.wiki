@@ -504,8 +504,11 @@ cd stage2
 sudo venv/bin/python3 setup_admin.py
 ```
 
-Repeated failed logins from one address lock that address out temporarily.
-Wait it out.
+Five failed logins from one address in five minutes lock that address out
+temporarily. Wait it out. The same throttle applies to the current
+password re-entry account management requires, keyed by your own
+username, so an already logged in session cannot be used to guess its
+own account's password without bound either.
 
 If the journal mentions a stored hash not being in the expected format, the
 account predates the current password scheme. Re run `setup_admin.py` to reset

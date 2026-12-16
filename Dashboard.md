@@ -197,7 +197,10 @@ required for Merge to be available at all.
 
 ## Users
 
-Add accounts, change passwords, remove accounts.
+Add accounts, change passwords, remove accounts. Each of these three actions
+requires re entering your own current password first, verified against your
+own stored hash, so a session cookie alone is never enough to take over an
+account.
 
 The last remaining account cannot be deleted, since that would lock everyone
 out with no recovery path short of running `setup_admin.py` on the machine.

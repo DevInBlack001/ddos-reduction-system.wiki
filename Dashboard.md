@@ -171,12 +171,20 @@ protected host, at what rate, and how the window was classified.
 
 The rate recorded is that individual source's own rate, not the window total.
 
+`Rate Limited` and `Rate Limited (Flash Crowd)` are both capped the same
+way but mean different things: the first is a DDoS verdict, the second is
+the dominant source of a window judged a legitimate flash crowd, capped as
+a precaution rather than as enforcement.
+
 ## Alerts
 
-Discord webhook and email configuration, with a test button for each.
+Discord, Email, Telegram (1.8.0), and Custom Webhook (1.8.0) configuration,
+each independently enabled, with a test button for each so you can confirm
+delivery without waiting for a real attack. See
+[Configuration](Configuration#alerts) for what each channel needs.
 
-The stored app password is never sent back to the browser. The field shows
-whether one is set, and typing a new value replaces it.
+A credential field is never sent back to the browser. It shows whether one
+is set, and typing a new value replaces it.
 
 ## Auto Label
 

@@ -14,19 +14,21 @@ journalctl -fu ddos-stage2
 
 ## The Sensor Captures Nothing
 
-The capture status line shows `raw_captured=0` and it never climbs.
+The capture status line shows `raw_captured=0` and stays there.
 
-**Traffic is not routed through the gateway.** This is the usual cause. If the
-source and the protected host are on the same bridge and the same subnet, they
-talk directly at Layer 2 and the gateway never sees the packets, even when it is
-configured as their default gateway. Confirm independently:
+**Traffic is not routed through the gateway.** This is the usual cause.
+If the source and the protected host are on the same bridge and the
+same subnet, they talk directly at Layer 2, and the gateway sees none of
+the packets, even when it is configured as their default gateway.
+Confirm independently:
 
 ```bash
 sudo tcpdump -i ens19 -c 20
 ```
 
-If tcpdump sees nothing either, the problem is the network layout, not FLOD.
-See the network placement section in [Installation](Installation).
+If tcpdump sees nothing either, the problem sits in the network layout
+itself, outside FLOD's own code. See the network placement section in
+[Installation](Installation).
 
 **The wrong interface.** Check the `ExecStart` line in
 `/etc/systemd/system/ddos-stage1.service` against `ip link`.
@@ -58,7 +60,7 @@ This is expected and harmless. The sensor reads only headers, and a truncated
 frame is still fully analysed. A large `truncated` count alongside
 `parse_failed=0` is the normal, healthy state.
 
-## Nothing Is Ever Flagged
+## Nothing Is Flagged
 
 **Still warming up.** The sensor learns your baseline before it will flag
 anything. Until warm up finishes there is deliberately no enforcement. The
@@ -67,8 +69,9 @@ journal shows progress.
 **Sensitivity too low.** Lower `--k` in steps of half a point. Every step
 widens what counts as an anomaly.
 
-**Traffic is not actually anomalous.** A header only feature set has real
-limits here, not a misconfiguration. See the repository's
+**Traffic is not anomalous in the first place.** A header only feature
+set has its own inherent limits here; this is separate from a
+misconfiguration. See the repository's
 [known-gaps.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md)
 for what this detector does and does not catch.
 
@@ -207,7 +210,7 @@ sudo systemctl restart ddos-stage1
 
 ## Cannot Log In
 
-There is no default account. If one was never created:
+There is no default account. If one has not been created yet:
 
 ```bash
 cd stage2
@@ -227,8 +230,8 @@ Include the output of `systemctl status` for both services, the relevant
 journal extract, a capture status line, your `ExecStart` line, and your
 distribution and kernel version.
 
-Redact real addresses if you would rather not publish them, but say what you
-replaced them with so the report still makes sense.
+Redact your own addresses if you would rather not publish them, but say
+what you replaced them with so the report still makes sense.
 
 Security vulnerabilities go through the process in `SECURITY.md`, not the issue
 tracker.

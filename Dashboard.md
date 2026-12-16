@@ -17,16 +17,19 @@ the charts, boundaries, and classification all become specific to that host.
 
 ### Attack Sources
 
-Beside the target table, the Overview tab lists the addresses that were blocked
-for attacking a protected host, with the target they went after, the rate that
-got them blocked, and when. This is the answer to "which of these addresses was
-actually hostile" for someone who does not already know the network.
+Beside the target table, the Overview tab lists the addresses that were
+blocked for attacking a protected host. It shows the target they went
+after, the rate that got them blocked, and when. This is the answer to
+"which of these addresses was actually hostile" for someone who does
+not already know the network.
 
-Rate limited addresses are deliberately absent. Throttling is also applied as a
-precaution during a flash crowd, and when an attack is distributed enough that
-no single sender can be held responsible, it is applied to every address
-currently talking to the host. Its membership therefore includes bystanders,
-and listing them here would accuse them.
+Rate limited addresses are deliberately absent. Throttling is also
+applied as a precaution during a flash crowd. A distributed attack,
+where no single sender can be held responsible, triggers the same
+response. In that case it is applied to every address currently
+talking to the host. Its
+membership therefore includes bystanders, and listing them here would
+accuse them.
 
 The panel shows only addresses still under enforcement, so entries disappear as
 blocks expire. Under a large attack it shows the busiest and says how many more
@@ -71,10 +74,12 @@ sending heavily. Volume alone cannot tell them apart.
 Anomalous comes from a second model, an Isolation Forest, running
 alongside the classifier on every window. It answers a different
 question: does this traffic look like anything the training data
-contained at all, independent of which class it would otherwise be
-scored as. A window the classifier reads as Normal or Flash Crowd, but
-that looks unlike anything either model was shown, is relabelled
-Anomalous for display and logging. It does not drive blocking or rate
+contained at all? That question is independent of which class it
+would otherwise be scored as.
+
+A window the classifier reads as Normal or Flash Crowd, but that
+looks unlike anything either model was shown, gets relabelled. It
+shows as Anomalous for display and logging. It does not drive blocking or rate
 limiting on its own; it is a flag for a human to look at.
 
 ### Egress View
@@ -121,11 +126,14 @@ An attack can involve more senders than any screen can usefully show, and
 both views redraw continuously. Each one draws only the busiest flows, and
 says so in its header when it has left anything out.
 
-How many that is depends on the size of the panel: a large display shows
-proportionally more than a laptop, since neither is held to a fixed
-budget. Flows are combined per source and destination before ranking, so
-an address spread across many ports is judged on its combined total
-across every port, its full footprint, when ranking which flows to show.
+How many that is depends on the size of the panel. A large display
+shows proportionally more than a laptop, since neither is held to a
+fixed budget.
+
+Flows are combined per source and destination before ranking. An
+address spread across many ports is judged on its combined total
+across every port, its full footprint, when ranking which flows to
+show.
 
 If you need an address that is not shown, the Traffic table sorts, and the
 Event Log holds every address that was actually actioned.
@@ -174,10 +182,10 @@ which protected host, at what rate, and how the window was classified.
 The rate recorded is that individual source's own rate, separate from the
 window total.
 
-`Rate Limited` and `Rate Limited (Flash Crowd)` are both capped the same
-way but mean different things: the first is a DDoS verdict, the second is
-the dominant source of a window judged a legitimate flash crowd, capped
-as a precaution; no DDoS verdict is involved.
+`Rate Limited` and `Rate Limited (Flash Crowd)` are both capped the
+same way but mean different things. The first is a DDoS verdict. The
+second is the dominant source of a window judged a legitimate flash
+crowd, capped as a precaution; no DDoS verdict is involved.
 
 ## Alerts
 
@@ -191,10 +199,10 @@ is set, and typing a new value replaces it.
 
 ## Auto Label
 
-Since 1.3.0. Every completed confidence-gated labeling run with rows to
-review shows up here as a timestamped alert, with the count also badged
-on every other page's sidebar. A table below shows the actual staged
-rows.
+Since 1.3.0. Every completed confidence-gated labeling run with rows
+to review shows up here as a timestamped alert. The count is also
+badged on every other page's sidebar. A table below shows the actual
+staged rows.
 
 Merge appends every staged row into the configured training CSV and
 clears the queue; Discard clears it without merging anything. The staged rows
@@ -222,39 +230,45 @@ active sessions.
 ## Playbooks
 
 Since 1.8.0. A second, optional layer on top of the four
-[enforcement tiers](Configuration-Enforcement#enforcement-tiers): configure a
-trigger (a tier reached, an attack persisting for N windows, N hosts
-under attack at once) and a sequence of timed stages (escalate, send an
-alert, generate an incident report) that fires on top of the tiers,
-which keep enforcing exactly as they always do. `/playbooks.html` has
-the form builder, a JSON/YAML text editor, and run history. Full
-reference: [Playbooks](Playbooks).
+[enforcement tiers](Configuration-Enforcement#enforcement-tiers).
+
+Configure a trigger (a tier reached, an attack persisting for N
+windows, N hosts under attack at once). Pair it with a sequence of
+timed stages (escalate, send an alert, generate an incident report).
+That sequence fires on top of the tiers, which keep enforcing exactly
+as they always do.
+
+`/playbooks.html` has the form builder, a JSON/YAML text editor, and
+run history. Full reference: [Playbooks](Playbooks).
 
 ## Incident Response
 
-Generates a PDF report for a time window you choose (the last hour, six
-hours, a day, or a week): traffic volume by classification per window, packet
-rate and entropy against the current baseline, a plain summary of what
-happened during the window, the classification breakdown, the busiest sources
-and targets, and any addresses currently blocked. Since 1.8.0, it also gains
-a timeline of playbook stages fired during the window and a per-source
-detail table (first seen, last seen, peak rate, current enforcement
-status); see [Playbooks](Playbooks#run-history-and-incident-reports). A
-playbook's `report` stage can generate the same report automatically,
-without an operator pulling one by hand.
+Generates a PDF report for a time window you choose: the last hour,
+six hours, a day, or a week. It covers traffic volume by classification per window, and packet
+rate and entropy against the current baseline. It also includes a
+plain summary of what happened during the window, the classification
+breakdown, the busiest sources and targets, and any addresses
+currently blocked.
 
-The report is built entirely from what the server already has on hand, the
-stored event log and the live block list, so nothing is uploaded from the
-browser to generate it.
+Since 1.8.0, it also gains a timeline of playbook stages fired during
+the window. It also gains a per-source detail table (first seen, last
+seen, peak rate, current enforcement status); see
+[Playbooks](Playbooks#run-history-and-incident-reports). A playbook's
+`report` stage can generate the same report automatically, without an
+operator pulling one by hand.
+
+The report is built entirely from what the server already has on
+hand: the stored event log and the live block list. Nothing is
+uploaded from the browser to generate it.
 
 All timestamps in the report are UTC.
 
 ## Keeping Current
 
-The dashboard polls every two seconds, and the sensor reports on a matching
-heartbeat, so a quiet host's figures stay within a couple of seconds of
-current. A host under attack updates faster still, because every flagged
-window reports immediately.
+The dashboard polls every two seconds. The sensor reports on a
+matching heartbeat, so a quiet host's figures stay within a couple of
+seconds of current. A host under attack updates faster still, because
+every flagged window reports immediately.
 
 If a page shows stale data or stops updating, see
 [Troubleshooting](Troubleshooting).

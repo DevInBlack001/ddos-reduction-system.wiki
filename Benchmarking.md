@@ -98,18 +98,19 @@ of the script running at once, and an egress interface that lost its address.
 
 ## Zero-shot portability against CIC-DDoS2019
 
-The benchmark above measures backend performance on this project's own lab
-traffic. A separate question is whether the classifier generalizes to an
-attack it never saw, from a network it was never trained on. All three
-portable models (1.9.0, `FLOD_FEATURE_SET=portable`) were scored zero-shot
-against CIC-DDoS2019, a public dataset, on both sides of that question:
-attack recall of 100.0% (RandomForest), 100.0% (GradientBoosting), and
-30.5% (Isolation Forest), and a false positive rate against a separate
-replay of CIC-DDoS2019's own benign traffic of 0.6%, 1.4%, and 0.5%
-respectively, on traffic none of the three had ever seen in any form
-during training.
+The benchmark above measures backend performance on this project's own
+lab traffic. A separate question is whether the classifier generalizes:
+can it recognize an attack it was not trained on, from a network outside
+its training data entirely. All three portable models (1.9.0,
+`FLOD_FEATURE_SET=portable`) were scored zero-shot against CIC-DDoS2019,
+a public dataset, on both sides of that question. Attack recall came out
+at 100.0% (RandomForest), 100.0% (GradientBoosting), and 30.5% (Isolation
+Forest). False positive rate, against a separate replay of CIC-DDoS2019's
+own benign traffic, came out at 0.6%, 1.4%, and 0.5% respectively, on
+traffic none of the three had any exposure to during training.
 
-This is attack recall and false positive rate, not accuracy. See the repository's
+These two figures are attack recall and false positive rate, a different
+measurement from accuracy. See the repository's
 [known-gaps.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md)
 for what this result does and does not establish. Full result, exclusion
 accounting, and method in the repository's

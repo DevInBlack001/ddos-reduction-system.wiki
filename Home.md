@@ -8,31 +8,34 @@ An adaptive two stage Layer 4 volumetric DDoS mitigation gateway.
 
 Most DDoS mitigation uses fixed thresholds: block anything sending more than
 some hard coded number of packets per second. That fails in both directions.
-Your legitimate traffic spikes during a busy period and the people using
-your service get blocked; an attacker stays just under the line and gets
-through.
+Your legitimate traffic spikes during a busy period and the people
+using your service get blocked. An attacker stays just under the line
+and gets through.
 
 FLOD learns what your normal traffic looks like and moves its own detection
 boundaries to match. It distinguishes a DDoS flood from a flash crowd, a
 legitimate surge, without anyone adjusting a threshold by hand.
 
-It sits inline on a gateway between the traffic source and the hosts you are
-protecting, and it drops or throttles offending sources in the kernel.
+It sits inline on a gateway between the traffic source and the hosts
+you are protecting. It drops or throttles offending sources in the
+kernel.
 
 ## How It Is Built
 
 Two stages, connected by a Unix domain socket.
 
-**Stage 1** is a Rust sensor. It captures every packet headed for a protected
-host, computes rate and source diversity over short windows, and compares them
-against a running baseline it maintains itself. When a window looks wrong, it
+**Stage 1** is a Rust sensor. It captures every packet headed for a
+protected host, and computes rate and source diversity over short
+windows. It compares them against a running baseline it maintains
+itself. When a window looks wrong, it
 sends a feature vector to Stage 2. When nothing looks wrong, it still reports
 periodically so the dashboard stays current.
 
-**Stage 2** is a Python service. It receives those feature vectors, runs a
-Random Forest classifier to decide whether the window is normal traffic, a
-flash crowd, or an attack, and issues kernel level enforcement through ipset
-and iptables. A second model, an Isolation Forest, runs alongside it on
+**Stage 2** is a Python service. It receives those feature vectors and
+runs a Random Forest classifier to decide whether the window is normal
+traffic, a flash crowd, or an attack. It then issues kernel level
+enforcement through ipset and iptables. A second model, an Isolation
+Forest, runs alongside it on
 every window, flagging traffic unlike anything either model has learned.
 That flag drives a separate Anomalous state for display, independent of
 enforcement. Stage 2 also serves the web dashboard.
@@ -43,9 +46,11 @@ so it does not slow a single packet down.
 
 ## What It Detects
 
-FLOD works on Layer 4 volumetric floods that are visible from packet
-headers alone: rate, source IP entropy, protocol mix, and how concentrated
-traffic is on its busiest source. In practice that means floods that are
+FLOD works on Layer 4 volumetric floods visible from packet headers
+alone. That means rate, source IP entropy, protocol mix, and how
+concentrated traffic is on its busiest source.
+
+In practice that means floods that are
 both high volume and concentrated, arriving from a bounded set of
 non-spoofed addresses. SYN, UDP, and ICMP floods
 qualify, as does reflected and amplified traffic returning from a finite
@@ -53,20 +58,20 @@ set of reflectors.
 
 One thing is explicitly out of scope, one is partially addressed:
 
-**Application layer attacks.** No request content is parsed, so low and
-slow request floods, connection exhaustion such as Slowloris, and
-anything that looks ordinary per packet but is malicious per request are
-outside what a header only feature set can see.
+**Application layer attacks.** No request content is parsed. Low and
+slow request floods, and connection exhaustion such as Slowloris, are
+outside what a header only feature set can see. So is anything that
+looks ordinary per packet but is malicious per request.
 
 **Randomized source spoofing.** Forging a new source address for every
 packet raises entropy where the address based features expect it to
 drop, inverting the signal they look for. Source port entropy, TTL
 variance, and TCP SYN fingerprint diversity (1.2.0 and later) are
 invariant under address forgery and close this detection blind spot.
-Detecting a spoofed flood is still a narrower problem than stopping one,
-though: blocking a forged address blocks whoever legitimately owns it
-too, while the attacker goes free. Safe enforcement against this class
-remains open.
+Detecting a spoofed flood is still a narrower problem than stopping
+one, though. Blocking a forged address blocks whoever legitimately
+owns it too, while the attacker goes free. Safe enforcement against
+this class remains open.
 
 ## Which Version Are You Running?
 
@@ -133,8 +138,8 @@ first and report privately.
 ## A Note on Scope
 
 This is a personal, open source project built as a learning exercise in
-network security, statistical detection, and systems programming. It is a
-working system, and it
-does what this wiki describes, but it has not been through the kind of
-adversarial testing a production security product needs. Deploy it on a lab
-network or somewhere you can afford to have it be wrong.
+network security, statistical detection, and systems programming. It
+is a working system, and it does what this wiki describes. It has not
+been through the kind of adversarial testing a production security
+product needs. Deploy it on a lab network, or somewhere you can
+afford to have it be wrong.

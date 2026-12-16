@@ -90,9 +90,9 @@ first run.
 
 The retrain timer, once installed, runs at low priority
 (`Nice=10`, `CPUWeight=20`, `IOSchedulingClass=idle`) so it cannot
-contend with live enforcement during a real flood. See
-[Configuration](Configuration#retraining-and-hyperparameter-sweeps) for
-how each retrain cycle picks its hyperparameters.
+contend with live enforcement during an active attack. See
+[Configuration-Auto-Labeling](Configuration-Auto-Labeling#retraining-and-hyperparameter-sweeps)
+for how each retrain cycle picks its hyperparameters.
 
 ### What It Does
 

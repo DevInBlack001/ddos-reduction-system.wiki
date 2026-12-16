@@ -154,8 +154,8 @@ response than an outright drop.
 The enforcement tuning described in
 [Configuration-Enforcement](Configuration-Enforcement) is editable here too.
 
-Everything shown is read directly from the kernel ipsets, live, rather
-than from a cached copy, so it reflects what is actually in force.
+Everything shown is read directly from the kernel ipsets, live, so it
+reflects what is actually in force.
 
 ## Targets
 

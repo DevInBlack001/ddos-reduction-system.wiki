@@ -78,10 +78,10 @@ unknown.
 `CAPTURE_MODES="off kernel pcap"` answers this directly, against a victim
 fixture whose own resources were constrained to something the lab's attack
 volume can actually threaten (a 30%-of-one-core CPU cap, a permanent
-1mbit bandwidth cap on its own NIC) and an attack that elicits a real
-response from the victim rather than a pure one-directional flood. Full
-story, including why the attack's own traffic shape mattered, is in the
-repository's
+1mbit bandwidth cap on its own NIC) and an attack shaped to draw a
+response from the victim, so its traffic looks different from a pure
+one-directional flood. Full story, including why the attack's own
+traffic shape mattered, is in the repository's
 [lessons-learned.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/lessons-learned.md#a-pure-flood-saturated-ingress-and-still-never-touched-the-victims-own-content).
 
 In a clean run: the unprotected victim's availability fell from 100% to

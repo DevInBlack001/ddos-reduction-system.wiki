@@ -124,7 +124,7 @@ on egress, so packets are counted in the driver path, before any copy to
 user space happens. Detection is identical either way: the kernel side only
 accumulates counts, and every decision still happens in user space.
 
-This has been measured directly, not assumed from the design. Run against
+This has been measured directly. Run against
 the same traffic on the same hosts, with each backend learning its own
 baseline from scratch, and the two agree on entropy to within about 1% and
 on ingress packet counts to within about 6%. Base the choice on whether your
@@ -275,13 +275,13 @@ hosts behind it. Its address usually sits in the same range, so
 
 Including a gateway costs you twice. Its spread sets the floors for
 everyone, so every protected target is measured against a figure taken from
-infrastructure, not from its own kind of traffic. And because those floors
+infrastructure traffic, regardless of its own kind of traffic. And because those floors
 fit it badly, it flags continuously, which means the enforcement tiers start
 throttling whatever talks to it. On a gateway that is the operators.
 
 The symptom is a host flagging a large share of its windows on rate while
 entropy stays near maximum and source concentration stays low. That
-combination describes well distributed legitimate traffic, not an attack.
+combination describes well distributed legitimate traffic.
 In one case, removing a single such host from a four target set took the
 other three from about a fifth of their windows flagged down to none.
 
@@ -313,10 +313,10 @@ sudo env RUST_LOG=info,ddos_stage1::analysis=debug \
   ddos_stage1 --interface eth0 --victim-ips 192.0.2.10 --log-file /tmp/run.log
 ```
 
-Naming the analysis module, as an alternative to a bare `debug`, keeps the
-output to the lines below instead of every dependency's own. `--log-file`
-matters when running by hand, since output otherwise goes to the journal
-instead of your terminal.
+Naming the analysis module, as an alternative to a bare `debug`, limits the
+output to the lines below, keeping out every dependency's own logging.
+`--log-file` matters when running by hand: without it, output goes to the
+journal, bypassing your terminal.
 
 Every window prints a line like:
 
@@ -336,9 +336,8 @@ Read four things out of a few minutes of that:
 
 **`active=`** is the one people miss. It shows the value actually in force
 after the floor and ceiling are applied. When it differs from the raw sigma
-next to it, a bound is setting the boundary, not the raw measurement. That
-is expected when the measurement is degenerate, and worth a second look
-otherwise.
+next to it, a bound is setting the boundary instead. That is expected when
+the measurement is degenerate, and worth a second look otherwise.
 
 Then:
 
@@ -357,7 +356,7 @@ Then:
 longer being flagged, while the anomaly lines that remain have a wide
 margin between the measured value and the boundary. A flagged window whose
 value sits a thousandth below its boundary is noise; one at `h=0.0007`
-against a boundary of `0.94` is a genuine attack signal.
+against a boundary of `0.94` is a clear attack signal.
 
 **Which direction is dangerous.** Too sensitive is loud and self
 correcting: the journal fills with anomalies and you notice within

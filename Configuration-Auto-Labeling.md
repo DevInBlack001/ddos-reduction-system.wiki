@@ -25,7 +25,7 @@ want to run one without the prompts.
 Traffic generator timing matters as much as the labels. A load tool that
 paces every request on a fixed interval, or a flood tool run unpaced,
 produces almost no window to window variation in the smoothed rate. That
-teaches the model "this traffic is mechanically regular" rather than the
+teaches the model "this traffic is mechanically regular," burying the
 class signature you actually want captured. Randomise wait times and vary
 the active source count over the session.
 
@@ -43,8 +43,9 @@ shorten or skip that sweep:
 | `FLOD_CONTAMINATIONS` | `train_isolation_forest.py` | Same, for contamination values |
 | `FLOD_MAX_LEAF_NODES` | `train_second_model.py` | Same, for `max_leaf_nodes` (`None` allowed for unlimited leaves) |
 
-Leave any of them unset on a real terminal and the script prompts for a
-value, so running one by hand also avoids the full default sweep.
+Leave any of them unset while running by hand at a terminal and the
+script prompts for a value, so running one by hand also avoids the full
+default sweep.
 
 The periodic retrain job (`ddos-stage2-retrain.service`/`.timer`, set up by
 `scripts/install.sh` when it's given a training CSV) runs all three
@@ -91,7 +92,7 @@ same clean rule as a manual capture above. Or do it from the dashboard's
 Auto Label page: a completed run with rows to review shows up there as a
 timestamped alert, with a matching badge on every other page's sidebar.
 Merge and Discard buttons there do the same thing this section describes,
-from a browser rather than a terminal. Merge needs `TRAINING_CSV_PATH`
+from a browser, with no terminal needed. Merge needs `TRAINING_CSV_PATH`
 set, the same value `--training-csv` below sets for you; without it, Merge
 is disabled on the page and Discard still works.
 
@@ -106,9 +107,9 @@ A row's age also gates it, independent of model freshness, set with
 service. A model retrained five minutes ago does not make a row captured
 four minutes ago trustworthy; give it time for a second, independent look.
 
-**Keeping both models fresh.** The freshness check above means a model
-that never changes eventually blocks every row permanently, since every
-future capture postdates it. `--training-csv` at install or update time
+**Keeping both models fresh.** The freshness check above means a static
+model eventually blocks every row permanently, since every future
+capture postdates it. `--training-csv` at install or update time
 installs a second timer that retrains the RandomForest, the Isolation
 Forest, and the second model together against the CSV you name, on
 `--retrain-interval` (default 7 days):
@@ -168,4 +169,4 @@ updates) and restart the service.
 | `FLOD_FLOWS_MAX_AGE_SECS` | 30 | Enforcement ignores the sensor's flow snapshot when it is older than this. |
 | `FLOD_CAPTURE_PENDING_MAX_ROWS` | 5000 | Capture rows Stage 2 holds in memory while the auto-label job owns a capture file. Beyond this the oldest waiting rows are dropped. |
 
-These are starting points for your own tuning, not fixed values.
+These are starting points for your own tuning.

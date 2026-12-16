@@ -22,7 +22,7 @@ sudo systemctl restart ddos-stage1
 | `--interface <IFACE>` | required | Ingress interface to capture on |
 | `--egress-interface <IFACE>` | none | Second interface, enables drop rate measurement |
 | `--victim-ips <IPs>` | none | Comma separated protected hosts |
-| `--victim-subnet <CIDR>` | none | Protect a range instead of a list |
+| `--victim-subnet <CIDR>` | none | Protect a whole CIDR range, as an alternative to naming each host |
 | `--k <FLOAT>` | 2.0 | Anomaly sensitivity multiplier |
 | `--alpha <FLOAT>` | 0.125 | Rate smoothing factor |
 | `--socket <PATH>` | `/run/ddos_stage1/stage1.sock` | IPC socket |
@@ -53,9 +53,10 @@ To capture labelled data for retraining the classifier:
 --train-csv /path/to/output.csv --label 0
 ```
 
-Labels are 0 for normal, 1 for flash crowd, 2 for DDoS. In this mode every post
-warm up window is written to the CSV, not just the anomalous ones. Run one
-session per traffic class, then train with `stage2/train.py`.
+Labels are 0 for normal, 1 for flash crowd, 2 for DDoS. In this mode every
+post warm up window is written to the CSV, including ones that are not
+anomalous. Run one session per traffic class, then train with
+`stage2/train.py`.
 
 ## Enforcement Tuning
 
@@ -96,8 +97,8 @@ sending far above baseline. Blocked outright.
 **Tier 2, per source escalation.** Individual sources above their own threshold
 are blocked, after the hysteresis window count.
 
-**Tier 3, soft rate limit.** Sources over the rate limit floor are throttled
-rather than blocked.
+**Tier 3, soft rate limit.** Sources over the rate limit floor are
+throttled, a step short of a block.
 
 **Tier 4, aggregate fallback.** The window is clearly an attack but no
 individual source stands out. Everything contributing is rate limited, nothing
@@ -112,13 +113,14 @@ Managed from the dashboard's targets page, stored in `stage2/victims.json`.
 
 Adding a host here tells Stage 2 which addresses to track and report on. It
 does **not** change the sensor's capture filter, which comes from the service
-unit. If you add a target that the sensor is not filtering for, no traffic to it
-will ever be seen. Keep the two in step.
+unit. If you add a target that the sensor is not filtering for, no
+traffic to it shows up at all. Keep the two in step.
 
 ## Whitelist
 
-Addresses on the whitelist are never blocked and never rate limited, at any
-tier. Stored in `stage2/whitelist.json`, managed from the firewall page.
+Addresses on the whitelist are excluded from enforcement at every tier,
+no blocks and no rate limits. Stored in `stage2/whitelist.json`, managed
+from the firewall page.
 
 Put your own management address here before you do anything else. Blocking
 yourself out of the gateway is the most common self inflicted problem, and
@@ -143,20 +145,20 @@ Configured on the dashboard's alerts page, stored in
 
 **Discord** needs a webhook URL from your server's channel settings.
 
-**Email** uses SMTP with STARTTLS. For Gmail you need an app password, not your
-account password, which requires two factor authentication to be enabled on the
-account first.
+**Email** uses SMTP with STARTTLS. For Gmail you need an app password,
+separate from your account password; getting one requires two factor
+authentication to be enabled on the account first.
 
 Alerts fire on classification changes into and out of an attack state, and on
 hard blocks, with repeats for the same address suppressed for as long as the
 block lasts. Soft rate limits do not alert, since under load they would be
 constant.
 
-There is a test button for each channel so you can confirm delivery without
-waiting for a real attack.
+There is a test button for each channel so you can confirm delivery
+without needing a live attack.
 
-Alert failures are logged and swallowed. A broken webhook will never interfere
-with enforcement.
+Alert failures are logged and swallowed; a broken webhook cannot
+interfere with enforcement.
 
 ## File Locations
 
@@ -164,7 +166,7 @@ with enforcement.
 |---|---|
 | `stage2/stage2.db` | Accounts, incident log, metrics history |
 | `stage2/victims.json` | Protected hosts |
-| `stage2/whitelist.json` | Never enforced against |
+| `stage2/whitelist.json` | Excluded from enforcement |
 | `stage2/shared_ips.json` | NAT egress points |
 | `stage2/enforcement_config.json` | Tuning above |
 | `stage2/alerts_config.json` | Webhook and SMTP settings |
@@ -172,5 +174,6 @@ with enforcement.
 | `/run/ddos_stage1/stage1.sock` | IPC socket |
 | `/etc/ddos_stage2/tls/` | Certificate and key |
 
-The files holding credentials or secrets are owner only. They protect against
-other local accounts, not against root, and both services run as root.
+The files holding credentials or secrets are owner only. That keeps out
+other local accounts; both services run as root regardless, so it is not
+a barrier against root.

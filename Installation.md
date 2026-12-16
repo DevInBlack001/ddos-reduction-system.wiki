@@ -82,9 +82,17 @@ sudo bash scripts/install.sh --interface ens19 --victim-subnet 10.0.0.0/24
 | `--victim-ips <IPs>` | Comma separated list of protected hosts |
 | `--victim-subnet <CIDR>` | Protect an entire range instead |
 | `--no-service` | Skip systemd unit installation |
+| `--training-csv <path>` | Installs `ddos-stage2-retrain.service`/`.timer`, retraining the RandomForest, Isolation Forest, and second model together against this CSV on a schedule. Not installed by default, since no path is right for every deployment. |
+| `--retrain-interval <duration>` | How often the retrain timer fires, default `7d`. Only meaningful with `--training-csv` |
 
 The installer builds Stage 1 in release mode, which takes a few minutes on
 first run.
+
+The retrain timer, once installed, runs at low priority
+(`Nice=10`, `CPUWeight=20`, `IOSchedulingClass=idle`) so it cannot
+contend with live enforcement during a real flood. See
+[Configuration](Configuration#retraining-and-hyperparameter-sweeps) for
+how each retrain cycle picks its hyperparameters.
 
 ### What It Does
 

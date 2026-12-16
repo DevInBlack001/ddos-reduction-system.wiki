@@ -91,11 +91,26 @@ and DDoS. 1.6.0 added paging to that review page. 1.6.1 stops Stage 2 from
 waiting on the auto-label job, limits enforcement to the flows of the host under
 attack, picks the Random Forest's tree depth by how often its answers clear the
 confidence threshold, and adds a live benchmark that compares the two capture
-backends, described in [Benchmarking](Benchmarking). 1.9.0 adds a portable
+backends, described in [Benchmarking](Benchmarking). 1.7.0 scales the rate
+sigma floor against each target's own mean instead of a single flat value,
+backstopped by an absolute floor during warm-up. 1.8.0 adds operator
+playbooks that sequence staged responses on a trigger, gives incident
+reports a timeline and per-source breakdown, redesigns the whole web
+interface, and adds Telegram and webhook alerting, covered in
+[Configuration](Configuration). 1.9.0 adds a portable
 feature set (`FLOD_FEATURE_SET=portable`), baseline-relative instead of raw
 rate and entropy, and a zero-shot portability check against a public
 attack dataset the classifier never trained on, also in
 [Benchmarking](Benchmarking#zero-shot-portability-against-cic-ddos2019).
+1.10.0 fixes a missing floor on the portable feature set's rate ratio that
+was costing the Isolation Forest its contamination budget on near-zero-rate
+artifacts, and extends the zero-shot check to a benign traffic replay.
+1.11.0 adds the dual time scale adaptive baseline (V11): a second, slower
+accumulator per target distinguishes a sustained traffic drift from an
+attack-shaped spike, covered in
+[Configuration](Configuration#drift-vs-an-attack-spike-v11); also adds an
+unprotected control run to the live benchmark so the effect of the gateway
+itself, not just the two capture backends, can be measured.
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 

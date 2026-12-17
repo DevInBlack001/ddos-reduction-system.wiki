@@ -141,8 +141,8 @@ and logs a warning if it cannot.
 The rate limit needs the kernel `hashlimit` module. If it is missing, blocks
 will work and rate limits will not.
 
-Note that both sets match on **source** address. Traffic is stopped based on
-where it came from, not where it was going.
+Note that both sets match on **source** address. Traffic is blocked by
+its source. The destination does not matter.
 
 ## The Dashboard Will Not Load
 
@@ -233,5 +233,5 @@ relevant journal extract and a capture status line. Also include your
 Redact your own addresses if you would rather not publish them, but say
 what you replaced them with so the report still makes sense.
 
-Security vulnerabilities go through the process in `SECURITY.md`, not the issue
-tracker.
+Report security problems using the steps in `SECURITY.md`. Keep them out
+of the issue tracker.

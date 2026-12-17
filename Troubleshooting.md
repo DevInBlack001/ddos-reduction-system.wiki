@@ -173,7 +173,7 @@ sudo systemctl start ddos-stage1
 
 Warm up takes 200 windows before detection resumes.
 
-Remove the file, not the directory. Without the directory the sensor still
+Remove only the file. Keep the directory: without it the sensor still
 runs, but it cannot save anything, so every restart costs a full warm up with
 no enforcement during it. It says so once per attempt:
 
@@ -291,8 +291,8 @@ and logs a warning if it cannot.
 The rate limit needs the kernel `hashlimit` module. If it is missing, blocks
 will work and rate limits will not.
 
-Note that both sets match on **source** address. Traffic is stopped based on
-where it came from, not where it was going.
+Note that both sets match on **source** address. Traffic is blocked by
+its source. The destination does not matter.
 
 ## The Dashboard Will Not Load
 
@@ -538,5 +538,5 @@ relevant journal extract and a capture status line. Also include your
 Redact your own addresses if you would rather not publish them, but say
 what you replaced them with so the report still makes sense.
 
-Security vulnerabilities go through the process in `SECURITY.md`, not the issue
-tracker.
+Report security problems using the steps in `SECURITY.md`. Keep them out
+of the issue tracker.

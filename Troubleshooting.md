@@ -17,7 +17,7 @@ The capture status line shows `raw_captured=0` and stays there.
 
 **Traffic is not routed through the gateway.** This is the usual cause.
 If the source and the protected host are on the same bridge and the
-same subnet, they talk directly at Layer 2, and the gateway sees none of
+same subnet, they talk directly at Layer 2. The gateway sees none of
 the packets, even when it is configured as their default gateway.
 Confirm independently:
 
@@ -92,10 +92,10 @@ puts the boundary almost on top of the average, so ordinary fluctuation crosses
 it.
 
 **First, check which host it is.** If the flagging is concentrated on
-one host, and that host is the gateway itself, not a service behind it,
-the fix is to stop protecting it, not to retune anything. A gateway
+one host that is the gateway itself, not a service behind it, the fix is
+to stop protecting it. Retuning will not help in that case. A gateway
 carries its own management traffic at a volume and variability unlike
-anything behind it, and
+anything behind it.
 `--victim-subnet` sweeps it into the protected set when its address is in the
 same range. Its spread then sets the floors for every other target as well.
 
@@ -153,9 +153,10 @@ update the baseline, which is what stops a slow attacker from teaching the
 sensor that a flood is normal. When every window is flagged, that same
 protection means the average is stuck.
 
-From 1.2.0, this resolves on its own, just not quickly: past
+From 1.2.0, this resolves on its own, just not quickly. Past
 `--max-baseline-freeze-windows` (default 400) consecutive frozen windows,
-the current traffic is accepted as the new baseline regardless, logged as
+the current traffic is accepted as the new baseline regardless. This is
+logged as
 `baseline was frozen for N consecutive windows... accepting current
 traffic as the new baseline`. Detection is not weakened while it waits;
 every anomalous window is still flagged and reported the whole time, only
@@ -320,9 +321,9 @@ before that change.
 The dashboard polls every two seconds and the sensor reports on a matching
 heartbeat.
 
-If one host's figures update and another's do not, the quiet one is simply
-reporting on its heartbeat while the busy one reports on every flagged window.
-That is expected.
+If one host's figures update and another's do not, the quiet one is
+simply reporting on its heartbeat. The busy one reports on every
+flagged window instead. That is expected.
 
 If nothing updates at all, Stage 2 has probably lost the socket. Check the
 journal and restart Stage 2 first, then Stage 1.
@@ -346,10 +347,10 @@ adds a `busy` figure, the time Stage 2 spends handling each window after it
 arrives. A large `handoff` with a small `busy` means windows arrived late and
 Stage 2 was not the slow part.
 
-Two causes are known and fixed in 1.6.1: the auto-label job used to hold
+Two causes are known and fixed in 1.6.1. The auto-label job used to hold
 a capture file's lock through its whole scoring pass while Stage 2 waited
-on it, and enforcement used to act on every flow in the sensor's
-snapshot, where it now acts only on the flows to the host under attack.
+on it. Enforcement used to act on every flow in the sensor's
+snapshot; it now acts only on the flows to the host under attack.
 If you are on an older release, update. One
 `IPC: write failed` per Stage 2 restart is normal, since the sensor cannot write
 while Stage 2 is down. If a slow window warning keeps appearing, keep the lines
@@ -374,7 +375,7 @@ message that says why:
 - **The attack source count is outside its range.**
 
 A run that started can still be spoiled. Read the calibration section of its
-report before trusting the rest: floors far above your Normal traffic, or most
+report before trusting the rest. Floors far above your Normal traffic, or most
 windows flagged during calibration, mean something else was sending. See
 [Benchmarking](Benchmarking).
 
@@ -391,8 +392,8 @@ anything else.
 
 **Model freshness.** Every model scoring a row must have been trained
 after that row was captured. If you haven't run a retrain at all, or
-your last one predates your current traffic, nothing captured since then can
-clear this check until the next retrain. See
+your last one predates your current traffic, nothing captured since
+then can clear this check. It stays blocked until the next retrain. See
 [Automatic Labeling](Configuration-Auto-Labeling#automatic-labeling) for
 `--training-csv` and `--retrain-interval`. Confirm with:
 
@@ -402,26 +403,26 @@ ls -la /var/lib/flod/*.joblib
 
 **Confidence.** Both models must reach `AUTO_LABEL_CONFIDENCE_THRESHOLD`
 (default 0.90) on the same class. A Random Forest limited to a shallow depth
-often tops out below that on generated attack traffic even when it names the right
-class every time, so a run can stage a small share of a file whose rows are
-all correctly detected. Compare how many rows the two models call the same
+often tops out below that on generated attack traffic, even when it always names
+the right class. As a result, a run can stage a small share of a file whose rows
+are all correctly detected. Compare how many rows the two models call the same
 class with how many clear the threshold before treating a low count as a
 fault. Running once with `AUTO_LABEL_CONFIDENCE_THRESHOLD=0.80` shows the
 difference.
 
 If a row is old enough and every model postdates it but you still see
-zero, check for degenerate rows: a window with `entropy`, `proto_ratio`,
+zero, check for degenerate rows. A window with `entropy`, `proto_ratio`,
 `dominant_ip_ratio`, `source_port_entropy`, `ttl_variance`, and
 `fingerprint_diversity` all reading exactly `0.0` is refused regardless
 of confidence or agreement. That is by design: a zero-traffic window
 carries no evidence for any class. Before 1.6.1 these windows filled most of
-`anomalous_capture.csv` (36,000 of 50,000 rows in one lab gateway), which is why
-its queue looked full while nothing staged. From 1.6.1 they are excluded
+`anomalous_capture.csv` (36,000 of 50,000 rows in one lab gateway). That is
+why its queue looked full while nothing staged. From 1.6.1 they are excluded
 at capture time.
 
 Every staged row can also be DDoS. `ddos_capture.csv` only receives
 windows the Random Forest called DDoS, and `anomalous_capture.csv` only
-windows the Isolation Forest flagged, so ordinary traffic has no bulk
+windows the Isolation Forest flagged. Ordinary traffic has no bulk
 path into the labeling job at all; that is intentional. If you need
 Normal or Flash Crowd rows, capture them yourself following the clean
 rule in
@@ -451,7 +452,7 @@ and `sigma_r` in the training CSV with the values in
 `/var/lib/flod/anomalous_capture.csv`: a training set with `sigma_h` near 0.05 and
 `sigma_r` pinned at one value, against captures with `sigma_h` at your current
 entropy floor, explains it. The Random Forest ignores those two columns and
-keeps classifying correctly, and the `Anomalous` label plays no part in
+keeps classifying correctly. The `Anomalous` label plays no part in
 enforcement at all, so nothing is being blocked wrongly. Recapture under the current
 floors, or train the Isolation Forest on rows from this deployment, and see
 [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling). Once the training set and the
@@ -518,7 +519,7 @@ sudo venv/bin/python3 setup_admin.py
 Five failed logins from one address in five minutes lock that address out
 temporarily. Wait it out. The same throttle applies to the current
 password re-entry account management requires, keyed by your own
-username, so an already logged in session cannot be used to guess its
+username. An already logged in session cannot be used to guess its
 own account's password without bound either.
 
 If the journal mentions a stored hash not being in the expected format, the

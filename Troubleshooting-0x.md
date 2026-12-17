@@ -18,7 +18,7 @@ The capture status line shows `raw_captured=0` and stays there.
 
 **Traffic is not routed through the gateway.** This is the usual cause.
 If the source and the protected host are on the same bridge and the
-same subnet, they talk directly at Layer 2, and the gateway sees none of
+same subnet, they talk directly at Layer 2. The gateway sees none of
 the packets, even when it is configured as their default gateway.
 Confirm independently:
 
@@ -173,7 +173,7 @@ The dashboard polls every two seconds and the sensor reports on a matching
 heartbeat.
 
 If one host's figures update and another's do not, the quiet one is simply
-reporting on its heartbeat while the busy one reports on every flagged window.
+reporting on its heartbeat. The busy one reports on every flagged window.
 That is expected.
 
 If nothing updates at all, Stage 2 has probably lost the socket. Check the

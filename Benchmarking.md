@@ -28,7 +28,7 @@ readable only by you.
 
 | Variable | Default | Meaning |
 |-|-|-|
-| `CAPTURE_MODES` | `kernel pcap` | Backends to run, in order. Each gets the full phase set. Add `off` to run an unprotected control first (Stage 1 and Stage 2 stopped, both ipsets emptied, gateway still forwarding) so the protected runs have something to compare against. |
+| `CAPTURE_MODES` | `kernel pcap` | Backends to run, in order. Each gets the full phase set. Add `off` to run an unprotected control first, with Stage 1 and Stage 2 stopped and both ipsets emptied but the gateway still forwarding. That gives the protected runs something to compare against. |
 | `RUNS_PER_MODE` | `1` | Repeats per backend. Two or more gives a run to run spread. |
 | `CALIBRATE` | `off` | `measure` or `apply` runs `scripts/calibrate.py` during warm-up. |
 | `ATTACK_SWEEP_SECS` | `0` | Seconds each attack type runs alone and with Normal traffic after the main phases. |

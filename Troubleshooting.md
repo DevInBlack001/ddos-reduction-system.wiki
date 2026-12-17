@@ -91,10 +91,9 @@ This happens when your normal traffic is very consistent. A small variance
 puts the boundary almost on top of the average, so ordinary fluctuation crosses
 it.
 
-**First, check which host it is.** Check whether the flagging is
-concentrated on one host that is the gateway itself, not a service
-behind it. If so, the fix is to stop protecting it, since retuning will
-not help in that case. A gateway
+**First, check which host it is.** Check if the flagged host is the
+gateway itself. If so, stop protecting it; retuning will not help in
+that case. A gateway
 carries its own management traffic at a volume and variability unlike
 anything behind it.
 `--victim-subnet` sweeps it into the protected set when its address is in the
@@ -174,8 +173,8 @@ sudo systemctl start ddos-stage1
 Warm up takes 200 windows before detection resumes.
 
 Remove only the file. Keep the directory: without it the sensor still
-runs, but it cannot save anything, so every restart costs a full warm up with
-no enforcement during it. It says so once per attempt:
+runs, but it cannot save anything. Every restart then costs a full
+warm up with no enforcement during it. It says so once per attempt:
 
 ```
 Persistence: failed to open '/var/lib/ddos_stage1/baselines.json.tmp' for
@@ -476,8 +475,8 @@ succeeded. Updating fixes it.
 
 ## A Record Shows n/a, or an Entropy of Zero
 
-`n/a` means the value was not measured at all; this is correct, and not
-a fault. A release has no rate, because releasing an address is not an
+`n/a` means the value was not measured. That is normal.
+A release has no rate, because releasing an address is not an
 observation of traffic. An address you blocked by hand has none either.
 A window verdict with no single dominant sender has no source rate to
 attribute.

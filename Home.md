@@ -92,17 +92,17 @@ default.
 
 | Version | What it added |
 |---|---|
-| 1.2.0 | Source port entropy, TTL variance, and TCP SYN fingerprint diversity in the feature set; a second model, an Isolation Forest, for the Anomalous state in the [Dashboard Guide](Dashboard) |
-| 1.3.0 | Confidence-gated automatic labeling: passively captured traffic is labeled and folded into training data once two independently trained models agree on it, covered in [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling) |
+| 1.2.0 | Source port entropy, TTL variance, and TCP SYN fingerprint diversity join the feature set. A second model, an Isolation Forest, covers the Anomalous state in the [Dashboard Guide](Dashboard) |
+| 1.3.0 | Confidence-gated automatic labeling. Passively captured traffic is labeled and folded into training data once two independently trained models agree on it, covered in [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling) |
 | 1.4.0 | A dashboard page for reviewing what was auto-labeled |
-| 1.5.0 | DDoS windows get their own capture file, so the auto-label loop grows Normal, Flash Crowd, and DDoS data together |
+| 1.5.0 | DDoS windows get their own capture file. The auto-label loop grows Normal, Flash Crowd, and DDoS data together |
 | 1.6.0 | Paging on the auto-label review page |
-| 1.6.1 | Stage 2 no longer waits on the auto-label job; enforcement limited to the flows of the host under attack; Random Forest tree depth chosen by how often its answers clear the confidence threshold; adds the live benchmark comparing the two capture backends, in [Benchmarking](Benchmarking) |
+| 1.6.1 | Stage 2 no longer waits on the auto-label job. Enforcement is limited to the flows of the host under attack. Random Forest tree depth is chosen by how often its answers clear the confidence threshold. Adds the live benchmark comparing the two capture backends, in [Benchmarking](Benchmarking) |
 | 1.7.0 | The rate sigma floor scales against each target's own mean, with an absolute floor during warm-up as a backstop |
-| 1.8.0 | Operator [Playbooks](Playbooks) that sequence staged responses on a trigger; incident reports gain a timeline and per-source breakdown; a redesign of the whole web interface; Telegram and Custom Webhook [alerting](Configuration-Alerts) |
-| 1.9.0 | Portable feature set (`FLOD_FEATURE_SET=portable`), using baseline-relative rate and entropy in place of raw values; a zero-shot portability check against a public attack dataset outside the classifier's own training, in [Benchmarking](Benchmarking#zero-shot-portability-against-cic-ddos2019) |
-| 1.10.0 | Fixes a missing floor on the portable feature set's rate ratio that was costing the Isolation Forest its contamination budget on near-zero-rate artifacts; extends the zero-shot check to a benign traffic replay |
-| 1.11.0 | Dual time scale adaptive baseline (V11): a second, slower accumulator per target distinguishes a sustained traffic drift from an attack-shaped spike, covered in [Configuration](Configuration#drift-vs-an-attack-spike-v11); adds an unprotected control run to the live benchmark, so the gateway's own effect, separate from the two capture backends, can be measured |
+| 1.8.0 | Operator [Playbooks](Playbooks) sequence staged responses on a trigger. Incident reports gain a timeline and per-source breakdown. A redesign of the whole web interface. Telegram and Custom Webhook [alerting](Configuration-Alerts) |
+| 1.9.0 | Portable feature set (`FLOD_FEATURE_SET=portable`), using baseline-relative rate and entropy in place of raw values. A zero-shot portability check against a public attack dataset outside the classifier's own training, in [Benchmarking](Benchmarking#zero-shot-portability-against-cic-ddos2019) |
+| 1.10.0 | Fixes a missing floor on the portable feature set's rate ratio that was costing the Isolation Forest its contamination budget on near-zero-rate artifacts. Extends the zero-shot check to a benign traffic replay |
+| 1.11.0 | Dual time scale adaptive baseline (V11): a second, slower accumulator per target distinguishes a sustained traffic drift from an attack-shaped spike, covered in [Configuration](Configuration#drift-vs-an-attack-spike-v11). Adds an unprotected control run to the live benchmark, so the gateway's own effect, separate from the two capture backends, can be measured |
 
 **0.x** captures in user space with libpcap only. Ended at 0.5.5.
 

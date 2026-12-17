@@ -59,9 +59,9 @@ auto-labeling, covered in
 A DDoS verdict does not mean every source involved gets the same
 treatment. Enforcement runs in tiers. A single dominant source is
 blocked outright. Individual sources over their own threshold are
-blocked after a short delay. Sources over a softer limit are throttled, a step short of a block.
-If the window is clearly an attack but no single
-source stands out, everything contributing is throttled. The full
+blocked after a short delay. Sources over a softer limit are
+throttled, a step short of a block. If the window is clearly an attack
+but no single source stands out, everything contributing is throttled. The full
 breakdown is in
 [Configuration-Enforcement](Configuration-Enforcement#enforcement-tiers).
 

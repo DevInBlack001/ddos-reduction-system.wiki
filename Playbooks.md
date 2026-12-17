@@ -44,7 +44,7 @@ the same host.
 
 ## Stages
 
-Once a run starts, its stages fire in order, each after its own
+Once a run starts, its stages fire in order. Each fires after its own
 `delay_seconds` has elapsed since the run started or since the previous
 stage fired. Three stage types:
 
@@ -84,9 +84,9 @@ That example notifies immediately and escalates to tier 2 a minute
 later if the attack is still going.
 
 Two more ready-to-use patterns are in
-[docs/playbooks.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/playbooks.md#example-playbooks-to-test-with):
-"only act once an attack has actually persisted," and "react to a
-coordinated event across several hosts at once."
+[docs/playbooks.md](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/playbooks.md#example-playbooks-to-test-with).
+One waits to act until an attack has actually persisted. The other
+reacts to a coordinated event across several hosts at once.
 
 ## Run history and incident reports
 

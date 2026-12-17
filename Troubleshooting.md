@@ -91,9 +91,10 @@ This happens when your normal traffic is very consistent. A small variance
 puts the boundary almost on top of the average, so ordinary fluctuation crosses
 it.
 
-**First, check which host it is.** If the flagging is concentrated on
-one host that is the gateway itself, not a service behind it, the fix is
-to stop protecting it. Retuning will not help in that case. A gateway
+**First, check which host it is.** Check whether the flagging is
+concentrated on one host that is the gateway itself, not a service
+behind it. If so, the fix is to stop protecting it, since retuning will
+not help in that case. A gateway
 carries its own management traffic at a volume and variability unlike
 anything behind it.
 `--victim-subnet` sweeps it into the protected set when its address is in the
@@ -136,7 +137,7 @@ sudo ipset del ddos_ratelimit <address>
 ## Everything Is Flagged Continuously
 
 A specific and self sustaining version of the case above. Almost every
-window fires, the flags are rate anomalies, and the measured rate sits
+window fires, and the flags are rate anomalies. The measured rate sits
 far above the boundary, well past the kind of narrow margin a false
 positive usually shows:
 
@@ -209,7 +210,7 @@ the reason and exits; it does not fall back silently to a degraded
 capture mode. `--capture-mode pcap` gets you running again while you sort
 it out.
 
-**No object at that path.** The installer builds and installs it, but a
+**No object at that path.** The installer builds and installs it. A
 manual build writes into the source tree only, leaving the runtime path
 untouched. Re-run the build as root so it installs both places:
 
@@ -330,9 +331,9 @@ journal and restart Stage 2 first, then Stage 1.
 
 ## Stage 2 Falls Behind
 
-Verdicts and rate limits arrive seconds late, the sensor logs
-`IPC: write failed` (its socket to Stage 2 is full), or the dashboard lags an
-attack. Stage 2 handles windows one after another, so a single slow window
+Verdicts and rate limits arrive seconds late. The sensor logs
+`IPC: write failed` (its socket to Stage 2 is full), or the dashboard
+lags during an attack. Stage 2 handles windows one after another, so a single slow window
 delays every window behind it.
 
 Since 1.6.1 Stage 2 says where the time went. Search its log:
@@ -362,7 +363,7 @@ and see [Filing a Bug](#filing-a-bug).
 message that says why:
 
 - **Another benchmark is running.** The driver holds a lock in its output
-  directory, and it also refuses while a benchmark sampler runs on the gateway.
+  directory. It also refuses while a benchmark sampler runs on the gateway.
   Two drivers at once feed traffic into each other's phases and the first to
   finish deletes the other's sampler files. If a run died without cleaning up, stop
   the leftover sampler on the gateway with `pkill -f '[s]ystem_sampler.sh'`.
@@ -431,7 +432,7 @@ rule in
 ## Merge Is Unavailable on the Auto Label Page
 
 The page says "No training CSV is configured (`TRAINING_CSV_PATH`), so Merge
-is unavailable." The setting lives in the `ddos-stage2` service unit, and
+is unavailable." The setting lives in the `ddos-stage2` service unit.
 `update.sh` rebuilds that unit every time it runs, writing the path only when
 `--training-csv` is given. A plain `update.sh` removes it. Rerun with the flag
 to turn Merge back on:
@@ -449,15 +450,17 @@ Nearly every window reads `Anomalous`, including plainly ordinary traffic,
 even right after a retrain. Check whether the training set you trained on was
 captured under the same sigma floors the sensor runs now. Compare `sigma_h`
 and `sigma_r` in the training CSV with the values in
-`/var/lib/flod/anomalous_capture.csv`: a training set with `sigma_h` near 0.05 and
-`sigma_r` pinned at one value, against captures with `sigma_h` at your current
-entropy floor, explains it. The Random Forest ignores those two columns and
-keeps classifying correctly. The `Anomalous` label plays no part in
-enforcement at all, so nothing is being blocked wrongly. Recapture under the current
-floors, or train the Isolation Forest on rows from this deployment, and see
-[Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling). Once the training set and the
-floors agree the flag rate falls: in the lab it was 0.3% to 1.2% of Normal
-windows and 0.0% to 1.7% of Flash Crowd windows under the deployed tuning.
+`/var/lib/flod/anomalous_capture.csv`. A training set with `sigma_h` near
+0.05 and `sigma_r` pinned at one value, compared against captures with
+`sigma_h` at your current entropy floor, explains it. The Random Forest
+ignores those two columns and keeps classifying correctly. The
+`Anomalous` label plays no part in enforcement at all, so nothing is
+being blocked wrongly. Recapture under the current floors, or train the
+Isolation Forest on rows from this deployment, and see
+[Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling).
+Once the training set and the floors agree, the flag rate falls. In the
+lab it was 0.3% to 1.2% of Normal windows and 0.0% to 1.7% of Flash
+Crowd windows under the deployed tuning.
 
 ## Records Are Missing from the Event Log
 
@@ -528,9 +531,9 @@ it.
 
 ## Filing a Bug
 
-Include the output of `systemctl status` for both services, the relevant
-journal extract, a capture status line, your `ExecStart` line, and your
-distribution and kernel version.
+Include the output of `systemctl status` for both services, plus the
+relevant journal extract and a capture status line. Also include your
+`ExecStart` line and your distribution and kernel version.
 
 Redact your own addresses if you would rather not publish them, but say
 what you replaced them with so the report still makes sense.

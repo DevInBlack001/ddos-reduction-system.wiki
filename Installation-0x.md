@@ -165,7 +165,7 @@ restarts both services.
 
 If you deploy by copying the source tree to another location, exclude the
 runtime state. The database, the whitelist, the target list, and the saved
-configuration all live in `stage2/` alongside the code, and overwriting them
+configuration all live in `stage2/` alongside the code. Overwriting them
 with a development copy will replace your accounts and history:
 
 ```bash

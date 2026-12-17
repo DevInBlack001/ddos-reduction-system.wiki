@@ -218,10 +218,10 @@ saved configuration) lives in `/var/lib/flod`, separate from the
 code. Re-running the installer or the updater does not touch your
 accounts or history.
 
-If you sync your own checkout to the machine before running the
-installer or updater, as an alternative to cloning directly on it,
-exclude your local build artifacts and virtual environment so they are
-not copied somewhere they do not belong:
+You can sync your own checkout to the machine before running the
+installer or updater, as an alternative to cloning directly on it.
+If you do, exclude your local build artifacts and virtual environment
+so they are not copied somewhere they do not belong:
 
 ```bash
 rsync -avh --exclude="venv" --exclude="target" --exclude=".git" \

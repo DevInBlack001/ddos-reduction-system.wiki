@@ -84,7 +84,7 @@ Or check the release you installed from. The two lines differ enough that
 following the wrong pages will waste your time.
 
 **1.x** adds a second capture backend that runs in the kernel using XDP and
-TC, selected with `--capture-mode`, along with tuning flags for the
+TC, selected with `--capture-mode`. It also adds tuning flags for the
 detection boundaries. Everything from 0.x still works and remains the
 default.
 
@@ -120,7 +120,7 @@ default.
 
 The Dashboard Guide describes the current web interface, which 1.8.0
 redesigned. 0.x predates that redesign, so an 0.x install's dashboard
-differs from what the guide describes; there is no separate 0.x dashboard
+differs from what the guide describes. There is no separate 0.x dashboard
 page to cover the older layout.
 
 The [README](https://github.com/DevInBlack001/ddos-reduction-system) covers the

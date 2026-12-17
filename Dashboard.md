@@ -190,7 +190,7 @@ crowd, capped as a precaution; no DDoS verdict is involved.
 ## Alerts
 
 Discord, Email, Telegram (1.8.0), and Custom Webhook (1.8.0) configuration,
-each independently enabled, with a test button for each so you can confirm
+each independently enabled. A test button for each lets you confirm
 delivery without needing a live attack. See
 [Configuration-Alerts](Configuration-Alerts) for what each channel needs.
 
@@ -206,8 +206,8 @@ staged rows.
 
 Merge appends every staged row into the configured training CSV and
 clears the queue; Discard clears it without merging anything. The staged rows
-are shown 500 to a page (since 1.6.0), with Previous and Next buttons under
-the table and a "Rows 1 to 500 of N" line. Paging changes only what is
+are shown 500 to a page (since 1.6.0). Previous and Next buttons sit under
+the table, alongside a "Rows 1 to 500 of N" line. Paging changes only what is
 displayed, and Merge and Discard still apply to every staged row. Both act
 on the whole staged file at once, since every pending alert points at the
 same shared queue, so neither offers a per-row selection. See

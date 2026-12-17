@@ -226,9 +226,9 @@ it.
 
 ## Filing a Bug
 
-Include the output of `systemctl status` for both services, the relevant
-journal extract, a capture status line, your `ExecStart` line, and your
-distribution and kernel version.
+Include the output of `systemctl status` for both services, plus the
+relevant journal extract and a capture status line. Also include your
+`ExecStart` line and your distribution and kernel version.
 
 Redact your own addresses if you would rather not publish them, but say
 what you replaced them with so the report still makes sense.

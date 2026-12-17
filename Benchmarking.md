@@ -1,7 +1,8 @@
 # Benchmarking
 
-From 1.6.1 the repository has a live benchmark that runs the same traffic against
-both capture backends, kernel (XDP and TC) and libpcap, and compares them. Use it
+From 1.6.1 the repository has a live benchmark that runs the same traffic
+against both capture backends, kernel (XDP and TC) and libpcap. It compares
+the two. Use it
 to see how the two behave on your own hardware before choosing one. It needs a
 gateway running FLOD 1.6.1 or later and machines that can generate Normal, Flash
 Crowd, and attack traffic. The full write-up, with the figures and their limits,
@@ -108,9 +109,10 @@ its training data entirely? All three portable models (1.9.0,
 `FLOD_FEATURE_SET=portable`) were scored zero-shot against CIC-DDoS2019,
 a public dataset, on both sides of that question. Attack recall came out
 at 100.0% (RandomForest), 100.0% (GradientBoosting), and 30.5% (Isolation
-Forest). False positive rate, against a separate replay of CIC-DDoS2019's
-own benign traffic, came out at 0.6%, 1.4%, and 0.5% respectively, on
-traffic none of the three had any exposure to during training.
+Forest). False positive rate came out at 0.6%, 1.4%, and 0.5%
+respectively, against a separate replay of CIC-DDoS2019's own benign
+traffic. None of the three had any exposure to that traffic during
+training.
 
 These two figures are attack recall and false positive rate, a different
 measurement from accuracy. See the repository's

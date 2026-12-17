@@ -351,7 +351,7 @@ Then:
 
 - **Entropy sigma floor.** If `h` ranges across roughly 0.85 to 0.99 on
   normal traffic, that is a spread of about 0.14. Set the floor to
-  something like a third of the observed spread, low enough that
+  something like a third of the observed spread. Keep it low enough that
   `mean - k * sigma` still sits below the lowest ordinary reading.
 - **Rate sigma floor.** Same idea in pps. It exists so a near idle host
   does not get an absurdly low bar. If your quietest protected host

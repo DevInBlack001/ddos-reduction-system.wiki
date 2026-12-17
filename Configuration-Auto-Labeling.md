@@ -33,9 +33,9 @@ the active source count over the session.
 
 `train.py`, `train_isolation_forest.py`, and `train_second_model.py` each
 pick one hyperparameter against a Leave-One-Session-Out (or held out)
-sweep: RandomForest tree depth, Isolation Forest contamination, and the
-second model's `max_leaf_nodes`. Since 1.10.0, three environment variables
-shorten or skip that sweep:
+sweep. That's RandomForest tree depth, Isolation Forest contamination,
+and the second model's `max_leaf_nodes`. Since 1.10.0, three environment
+variables shorten or skip that sweep:
 
 | Variable | Script | Effect |
 |-|-|-|
@@ -58,9 +58,9 @@ unattended run after a fresh install, or after deleting the cache file,
 pays for the full sweep. Every cycle after that is a single fit.
 
 Set `FLOD_FORCE_RESWEEP=1` on the retrain service to force a fresh sweep
-on its next run, for example after a known shift in the training data's
-distribution. Unset it again afterward so later cycles go back to
-reusing whatever that sweep picks.
+on its next run. Do this, for example, after a known shift in the
+training data's distribution. Unset it again afterward so later cycles
+go back to reusing whatever that sweep picks.
 
 ## Automatic Labeling
 
@@ -114,9 +114,9 @@ four minutes ago trustworthy; give it time for a second, independent look.
 **Keeping both models fresh.** The freshness check above means a static
 model eventually blocks every row permanently, since every future
 capture postdates it. `--training-csv` at install or update time
-installs a second timer that retrains the RandomForest, the Isolation
-Forest, and the second model together against the CSV you name, on
-`--retrain-interval` (default 7 days):
+installs a second timer for this. It retrains the RandomForest, the
+Isolation Forest, and the second model together against the CSV you
+name, on `--retrain-interval` (default 7 days):
 
 ```bash
 sudo bash scripts/update.sh --training-csv /path/to/training_data.csv --retrain-interval 7d

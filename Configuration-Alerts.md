@@ -40,7 +40,7 @@ and on hard blocks. Repeats for the same address are suppressed for as
 long as the block lasts. Soft rate limits do not alert, since under
 load they would fire constantly. Since 1.8.0, a [playbook's](Playbooks) `notify`
 stage can also fire an alert on a scripted delay, on top of this baseline
-one, restricted to one channel or `all`.
+one. It can be restricted to one channel or sent to `all`.
 
 There is a test button for each channel, scoped to that channel alone, so
 testing Telegram doesn't also fire Discord. It confirms delivery without

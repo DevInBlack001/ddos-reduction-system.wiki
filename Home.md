@@ -108,6 +108,7 @@ default.
 
 | Page | 1.x | 0.x |
 |-|-|-|
+| What each piece does, in plain words | [How It Works](How-It-Works) | [How It Works](How-It-Works) |
 | Requirements, install, first login | [Installation](Installation) | [Installation 0.x](Installation-0x) |
 | Sensor flags | [Configuration](Configuration) | [Configuration 0.x](Configuration-0x) |
 | Enforcement tiers, whitelist, shared addresses | [Configuration-Enforcement](Configuration-Enforcement) | Same page as sensor flags, in 0.x |

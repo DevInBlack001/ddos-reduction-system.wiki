@@ -118,6 +118,7 @@ default.
 | Operator playbooks (1.8.0+) | [Playbooks](Playbooks) | Not available |
 | When something is not working | [Troubleshooting](Troubleshooting) | [Troubleshooting 0.x](Troubleshooting-0x) |
 | Comparing the capture backends on your own hardware | [Benchmarking](Benchmarking) | Not available |
+| Running the lab from a local web console | [Lab Control](Lab-Control) | Not available |
 | Every page in the web console | [Dashboard Guide](Dashboard) | [Dashboard Guide](Dashboard) |
 
 The Dashboard Guide describes the current web interface, which 1.8.0

@@ -134,6 +134,41 @@ service unit on every run, setting the path only when the flag is
 present. Running it without `--training-csv` turns Merge off until you
 pass the flag again.
 
+**Safe retraining (since 1.12.0).** A retrain run never replaces a working
+model with a worse one:
+
+- The retrain job skips itself unless the training CSV has grown by at
+  least `FLOD_RETRAIN_MIN_NEW_ROWS` rows (default 500) since the
+  RandomForest was last trained.
+- The RandomForest and the second model replace the deployed model only
+  when their held out accuracy is at least `FLOD_GATE_FLOOR` (default 0.90)
+  and within `FLOD_GATE_TOLERANCE` (0.02) of the deployed model's.
+- The Isolation Forest is checked on its outlier rates. It may flag at most
+  `FLOD_GATE_BENIGN_CAP` (0.05) of benign windows, and its DDoS flag rate
+  may fall at most `FLOD_GATE_OUTLIER_TOLERANCE` (0.10) below the deployed
+  model's.
+- A rejected candidate is discarded and the deployed model stays. The first
+  model on a new install is always accepted. `FLOD_SKIP_GATE=1` bypasses the
+  checks for one run.
+- Each model is saved as a whole file at once. The previous one is kept
+  beside it as `<model>.joblib.prev`, and `<model>.joblib.meta.json` records
+  how the current one was trained. Copying the `.prev` file back restores it.
+
+These variables are read by the retrain job, so set them on the retrain
+service with `sudo systemctl edit ddos-stage2-retrain`. The defaults are
+starting points.
+
+**Tuning tag (since 1.12.0).** Each merge is recorded in
+`<training csv>.ledger.json` with the sigma floor regime the rows were
+captured under. `scripts/calibrate.py` writes a `FLOD_TUNING_TAG` line to
+`/etc/ddos_stage1/tuning.env` that changes whenever the calibrated values
+change. `install.sh` and `update.sh` take `--tuning-tag <NAME>` (letters,
+digits, `.`, `_` and `-`) for a regime you set by hand, and a tag in the
+tuning file takes precedence. The Auto Label page warns on a merge when the
+tag differs from the previous merge, when the batch's sigma medians differ
+from the training set's by more than half, or when a class would fall under
+15% of the set. The merge still goes ahead.
+
 **Capture under the tuning you deploy.** The Isolation Forest fits on
 every feature column, including the sensor's learned standard deviations
 (`sigma_h` and `sigma_r`), which depend on the sigma floors in
@@ -174,5 +209,8 @@ updates) and restart the service.
 | `FLOD_SLOW_WINDOW_LOG_SECS` | 1.0 | A window that takes at least this long is logged with the time it spent in inference, the database, the flow snapshot and enforcement. |
 | `FLOD_FLOWS_MAX_AGE_SECS` | 30 | Enforcement ignores the sensor's flow snapshot when it is older than this. |
 | `FLOD_CAPTURE_PENDING_MAX_ROWS` | 5000 | Capture rows Stage 2 holds in memory while the auto-label job owns a capture file. Beyond this the oldest waiting rows are dropped. |
+| `FLOD_REGIME_TOLERANCE` | 0.5 | Relative difference in the sigma medians at which a merge shows a warning. |
+| `FLOD_MIN_CLASS_SHARE` | 0.15 | Smallest share a class may have in the training set after a merge before a warning shows. |
+| `FLOD_TUNING_TAG` | unset | Label for the sigma floor regime, recorded on each merge. `scripts/calibrate.py` or `--tuning-tag` sets it. |
 
 These are starting points for your own tuning.

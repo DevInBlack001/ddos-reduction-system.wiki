@@ -214,6 +214,17 @@ same shared queue, so neither offers a per-row selection. See
 [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling)
 for `TRAINING_CSV_PATH`, required for Merge to be available at all.
 
+Since 1.12.0 a merge can show warnings under the buttons: the tuning tag
+changed since the last merge, the batch looks captured under different
+sigma floors, or a class would fall under 15% of the training set. The
+merge still goes ahead.
+
+The "Label a time range" panel stages captured rows from a period you
+investigated. Pick a start time, an end time and a label (Normal, Flash
+Crowd or DDoS), then Stage range. The rows join the staged queue for review
+and merge like any other, up to 5000 per request, and rows already staged
+are skipped.
+
 ## Users
 
 Add accounts, change passwords, remove accounts. Each of these three

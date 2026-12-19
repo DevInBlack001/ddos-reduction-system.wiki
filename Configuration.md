@@ -487,6 +487,9 @@ for the full mechanics.
 | `/var/lib/flod/pretraining_capture.csv` | Windows captured before any RandomForest exists on this deployment |
 | `/var/lib/flod/ddos_capture.csv` | Windows the RandomForest confidently calls DDoS, awaiting auto-labeling (since 1.5.0) |
 | `/var/lib/flod/auto_labeled_capture.csv` | Auto-labeled rows, staged for you to merge into training data |
+| `/var/lib/flod/<model>.joblib.prev` | The model before the last retrain (since 1.12.0) |
+| `/var/lib/flod/<model>.joblib.meta.json` | When and how the current model was trained (since 1.12.0) |
+| `<training csv>.ledger.json` | One entry per merge into the training CSV (since 1.12.0) |
 
 The files holding credentials or secrets are owner only. That keeps out
 other local accounts; both services run as root regardless, so it is not a

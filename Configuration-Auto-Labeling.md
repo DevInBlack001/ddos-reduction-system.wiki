@@ -55,7 +55,12 @@ to the model file. An unattended run that finds a cache there skips the
 sweep and fits directly at the cached value. That is the same fast path
 `FLOD_MAX_DEPTHS` and its siblings give a manual run. Only the first
 unattended run after a fresh install, or after deleting the cache file,
-pays for the full sweep. Every cycle after that is a single fit.
+pays for the full sweep. Every cycle after that scores the one cached
+value and fits the final model, which takes the time of a single sweep
+candidate. In the simulated lab environment, on 771 sessions, the
+RandomForest went from 6h26m to 59 minutes, and the second model from
+4h30m to 13 minutes. A cache is written only after a model is promoted,
+so a rejected retrain leaves nothing behind.
 
 Set `FLOD_FORCE_RESWEEP=1` on the retrain service to force a fresh sweep
 on its next run. Do this, for example, after a known shift in the

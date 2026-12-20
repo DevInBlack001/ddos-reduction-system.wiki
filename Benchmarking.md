@@ -93,6 +93,22 @@ held 100% availability throughout the same attacks. They cut the packet
 rate actually reaching the victim from 30,000 to 33,000 packets a
 second down to 159 to 576.
 
+## The 20 Dec 2026 follow-up: two runs on each model set
+
+To test whether the retrained models stopped the multi port flood from being
+blocked, the kernel backend ran twice on the retrained models and twice on the
+earlier 15 Dec models, with the multi port flood as the only attack. Blocks
+varied between identical runs: the retrained models blocked 13 and 182 times in
+run 2 after none in run 1, and the earlier models blocked almost nothing in
+the multi port flood phases. Both model sets blocked heavily in the first attack
+phase of a run. So the missing blocks are not caused by the retrain.
+
+One new finding: in the second run's `normal_flashcrowd` phase, the Flash Crowd
+variant with per-source TTL diversity drew 308 DDoS verdicts on the retrained
+models and 352 on the earlier ones, against 2 to 19 for the other variant. Both
+model sets call that traffic an attack. The cause is not established and the
+issue is open in Known Gaps.
+
 ## The 20 Dec 2026 session on release 1.13.0, after a retrain
 
 The same phases and generators as 19 Dec, run after the gateway's three models
@@ -110,10 +126,10 @@ gate only through the sample margin.
 | `attacker_syn_flood` | 40 / 45 | 61 / 65 |
 | `attacker_mp_flood` | 55 / 45 | 60 / 69 |
 
-Normal traffic still produced no verdicts. The multi port flood changed in one
-place: the earlier models blocked it (223 blocks kernel, 56 libpcap) and the
-retrained models only rate limited it, with no blocks on either backend. The
-cause has not been investigated. Stage 1 CPU stayed lower under the kernel
+Normal traffic still produced no verdicts. The multi port flood showed no
+blocks after the retrain (the 19 Dec run on the earlier models blocked it 223
+times on the kernel backend and 56 on libpcap), and the follow-up below found
+that the retrained models do not explain it. Stage 1 CPU stayed lower under the kernel
 backend (0.2% against 1.2% in the Normal phase). Each backend has one run.
 Full tables are in the repository's `docs/benchmark-backends.md`.
 

@@ -95,6 +95,10 @@ second down to 159 to 576.
 
 ## The 19 Dec 2026 session on release 1.12.0
 
+This session ran release 1.12.0 code with the gateway's earlier models (dated 15 Dec, before the
+model registry existed), so it is not the post-retrain comparison. That
+comparison is still to run.
+
 One run per backend covered the seven base phases and six attack variants,
 alone and with Normal traffic. Both runs finished cleanly and the rollback
 restored the original configuration. Calibration under Normal traffic

@@ -19,13 +19,15 @@ link holds a new token each time you start it.
 |-|-|
 | Overview | See machines online, tools ready, what is running, the last run |
 | Machines | Start, stop, snapshot, restore or force stop a VM |
-| Playbooks | Run a lab script from a card |
+| Playbooks | Search or filter the lab scripts and run one from its card |
 | Results | Open a past run, see its tables and charts, compare two runs |
 | Settings | Check tools, test connections, edit the lab settings |
 
 ## VM backends
 
-libvirt, VirtualBox, VMware and QEMU. Define each machine in `lab/lab.conf`, or leave it out and the libvirt VMs on this host are listed.
+libvirt, VirtualBox, VMware and QEMU. With no `VMS=` line in `lab/lab.conf`, the
+libvirt VMs on this host are listed automatically. VirtualBox, VMware and QEMU
+machines must be listed in `VMS=`, and once it is set only those machines show.
 `lab/lab.conf.example` has one block per backend.
 
 ## More

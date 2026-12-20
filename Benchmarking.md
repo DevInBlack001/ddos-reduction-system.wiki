@@ -93,11 +93,34 @@ held 100% availability throughout the same attacks. They cut the packet
 rate actually reaching the victim from 30,000 to 33,000 packets a
 second down to 159 to 576.
 
+## The 20 Dec 2026 session on release 1.13.0, after a retrain
+
+The same phases and generators as 19 Dec, run after the gateway's three models
+were retrained on the lab training set (the 1.13.0 capped evaluation, depth
+10, 7 leaf nodes, contamination 0.1). Both backends finished cleanly and the
+rollback left `tuning.env` unchanged. The RandomForest scored 0.888 and the
+second model 0.886 on the 100 session sample, and the RandomForest passed the
+gate only through the sample margin.
+
+| DDoS verdicts, kernel / libpcap | 19 Dec | 20 Dec |
+|-|-|-|
+| `normal` | 0 / 0 | 0 / 0 |
+| `attacker` | 34 / 34 | 23 / 27 |
+| `all_three` | 36 / 92 | 26 / 43 |
+| `attacker_syn_flood` | 40 / 45 | 61 / 65 |
+| `attacker_mp_flood` | 55 / 45 | 60 / 69 |
+
+Normal traffic still produced no verdicts. The multi port flood changed in one
+place: the earlier models blocked it (223 blocks kernel, 56 libpcap) and the
+retrained models only rate limited it, with no blocks on either backend. The
+cause has not been investigated. Stage 1 CPU stayed lower under the kernel
+backend (0.2% against 1.2% in the Normal phase). Each backend has one run.
+Full tables are in the repository's `docs/benchmark-backends.md`.
+
 ## The 19 Dec 2026 session on release 1.12.0
 
 This session ran release 1.12.0 code with the gateway's earlier models (dated 15 Dec, before the
-model registry existed), so it is not the post-retrain comparison. That
-comparison is still to run.
+model registry existed), so it is not a post-retrain run. The 20 Dec session above is.
 
 One run per backend covered the seven base phases and six attack variants,
 alone and with Normal traffic. Both runs finished cleanly and the rollback

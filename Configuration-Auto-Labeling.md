@@ -62,6 +62,16 @@ RandomForest went from 6h26m to 59 minutes, and the second model from
 4h30m to 13 minutes. A cache is written only after a model is promoted,
 so a rejected retrain leaves nothing behind.
 
+Since 1.13.0, that scoring step uses at most `FLOD_LOSO_MAX_FOLDS` held out
+sessions (default 100, `0` scores all, or `scripts/train.sh --max-folds`).
+On the same 771 sessions the RandomForest run took 6 minutes 30 seconds
+instead of 59. The sample is proportional per label and is chosen by a hash
+of each session's start time, so a session stays in it as captures are
+added. A sample scores a few points differently from the full evaluation (0.916
+full, 0.937 and 0.888 for two samples), so for a sampled candidate the
+promotion gate widens both its floor and its tolerance by
+`FLOD_GATE_SAMPLE_MARGIN` (default 0.04).
+
 Set `FLOD_FORCE_RESWEEP=1` on the retrain service to force a fresh sweep
 on its next run. Do this, for example, after a known shift in the
 training data's distribution. Unset it again afterward so later cycles

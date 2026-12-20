@@ -105,21 +105,21 @@ default.
 | 1.11.0 | Dual time scale adaptive baseline (V11): a second, slower accumulator per target distinguishes a sustained traffic drift from an attack-shaped spike, covered in [Configuration](Configuration#drift-vs-an-attack-spike-v11). Adds an unprotected control run to the live benchmark, so the gateway's own effect, separate from the two capture backends, can be measured |
 | 1.12.0 | Safe retraining: each model is saved atomically with a `.prev` copy and a `.meta.json`, a promotion gate rejects a candidate that is worse than the deployed model, and the retrain timer skips a cycle without enough new rows. Adds a tuning tag, a merge ledger with merge warnings, and a time range panel on the Auto Label page, covered in [Configuration-Auto-Labeling](Configuration-Auto-Labeling) |
 
-**0.x** captures in user space with libpcap only. Ended at 0.5.5.
+**0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 
-| Page | 1.x | 0.x |
-|-|-|-|
-| What each piece does, in plain words | [How It Works](How-It-Works) | [How It Works](How-It-Works) |
-| Requirements, install, first login | [Installation](Installation) | [Installation 0.x](Installation-0x) |
-| Sensor flags | [Configuration](Configuration) | [Configuration 0.x](Configuration-0x) |
-| Enforcement tiers, whitelist, shared addresses | [Configuration-Enforcement](Configuration-Enforcement) | Same page as sensor flags, in 0.x |
-| Training, retraining, auto-labeling | [Configuration-Auto-Labeling](Configuration-Auto-Labeling) | Same page as sensor flags, in 0.x |
-| Alerts | [Configuration-Alerts](Configuration-Alerts) | Same page as sensor flags, in 0.x |
-| Operator playbooks (1.8.0+) | [Playbooks](Playbooks) | Not available |
-| When something is not working | [Troubleshooting](Troubleshooting) | [Troubleshooting 0.x](Troubleshooting-0x) |
-| Comparing the capture backends on your own hardware | [Benchmarking](Benchmarking) | Not available |
-| Running the lab from a local web console | [Lab Control](Lab-Control) | Not available |
-| Every page in the web console | [Dashboard Guide](Dashboard) | [Dashboard Guide](Dashboard) |
+| Page | Covers |
+|-|-|
+| What each piece does, in plain words | [How It Works](How-It-Works) |
+| Requirements, install, first login | [Installation](Installation) |
+| Sensor flags | [Configuration](Configuration) |
+| Enforcement tiers, whitelist, shared addresses | [Configuration-Enforcement](Configuration-Enforcement) |
+| Training, retraining, auto-labeling | [Configuration-Auto-Labeling](Configuration-Auto-Labeling) |
+| Alerts | [Configuration-Alerts](Configuration-Alerts) |
+| Operator playbooks (1.8.0+) | [Playbooks](Playbooks) |
+| When something is not working | [Troubleshooting](Troubleshooting) |
+| Comparing the capture backends on your own hardware | [Benchmarking](Benchmarking) |
+| Running the lab from a local web console | [Lab Control](Lab-Control) |
+| Every page in the web console | [Dashboard Guide](Dashboard) |
 
 The Dashboard Guide describes the current web interface, which 1.8.0
 redesigned. 0.x predates that redesign, so an 0.x install's dashboard

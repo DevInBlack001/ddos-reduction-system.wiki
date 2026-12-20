@@ -1,7 +1,7 @@
 # Troubleshooting
 
 > For the **1.x** line. Running 0.5.5 or earlier? See
-> [Troubleshooting 0.x](Troubleshooting-0x).
+> [Legacy 0.x](Legacy-0x#troubleshooting).
 
 Start here:
 

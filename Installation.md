@@ -1,7 +1,7 @@
 # Installation
 
 > For the **1.x** line. Running 0.5.5 or earlier? See
-> [Installation 0.x](Installation-0x).
+> [Legacy 0.x](Legacy-0x#installation).
 
 ## Requirements
 

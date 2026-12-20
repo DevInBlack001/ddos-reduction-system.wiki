@@ -1,7 +1,7 @@
 # Configuration
 
 > For the **1.x** line. Running 0.5.5 or earlier? See
-> [Configuration 0.x](Configuration-0x).
+> [Legacy 0.x](Legacy-0x#configuration).
 
 Settings live in three places: the Stage 1 service unit, the dashboard, and a
 few JSON files in `stage2/`. This page covers the Stage 1 sensor.

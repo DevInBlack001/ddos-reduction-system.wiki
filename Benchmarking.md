@@ -93,6 +93,34 @@ held 100% availability throughout the same attacks. They cut the packet
 rate actually reaching the victim from 30,000 to 33,000 packets a
 second down to 159 to 576.
 
+## The 19 Dec 2026 session on release 1.12.0
+
+One run per backend covered the seven base phases and six attack variants,
+alone and with Normal traffic. Both runs finished cleanly and the rollback
+restored the original configuration. Calibration under Normal traffic
+recommended a rate floor of 5.5 packets a second on both backends and an
+entropy floor of 0.0837 (kernel) and 0.1169 (libpcap).
+
+| | Kernel | libpcap |
+|-|-|-|
+| Sensor CPU, Normal phase | 0.2% | 1.2% |
+| Sensor CPU, all three classes | 2.6% | 14.8% |
+| Sensor CPU, SYN flood | 31.2% | 41.2% |
+| Sensor CPU, multi-port flood | 27.2% | 44.2% |
+
+Normal traffic produced no DDoS verdicts and no enforcement on either backend.
+Interface throughput matched within 1% in nine of 19 phases, and the two flood
+phases differed most because the generator does not repeat exactly. Each
+backend has one run, so differences in time to first block are not a measured
+difference. Two report figures read oddly (a verdict share above 100% and a
+low consistency percentage in flood phases); see
+[Known Gaps](https://github.com/DevInBlack001/ddos-reduction-system/blob/master/docs/known-gaps.md).
+
+The gateway's ingress traffic for the whole session was recorded and is
+published as per-phase files in the GitHub release `lab-datasets-20261219`,
+along with 12 more datasets from the gateway VM. The repository's
+`lab/README.md` describes every file.
+
 ## When a run looks wrong
 
 See [Troubleshooting](Troubleshooting#a-benchmark-run-refuses-to-start-or-looks-wrong).

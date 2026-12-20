@@ -25,7 +25,7 @@ link holds a new token each time you start it.
 
 ## VM backends
 
-libvirt, VirtualBox, VMware and QEMU. Define each machine in `lab/lab.conf`.
+libvirt, VirtualBox, VMware and QEMU. Define each machine in `lab/lab.conf`, or leave it out and the libvirt VMs on this host are listed.
 `lab/lab.conf.example` has one block per backend.
 
 ## More

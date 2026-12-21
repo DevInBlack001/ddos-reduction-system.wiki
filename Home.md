@@ -108,6 +108,7 @@ default.
 | 1.14.0 | Portable is the default feature set and each model records it, with Stage 2 refusing a mismatched model. A published set of portable starting models (`models-*` releases) that the installer downloads and verifies. The promotion gate no longer applies a margin to a sampled score: a borderline sample triggers a full evaluation. See [Installation](Installation) and [Configuration-Auto-Labeling](Configuration-Auto-Labeling) |
 | 1.14.1 | Security fixes: the sensor binary no longer carries file capabilities, the model download requires every file in the checksum list and uses HTTPS only, SMTP alerts verify the server certificate, and uninstall removes the rate limit rules |
 | 1.14.2 | Enforcement never blocks or rate limits a protected host, an address of the gateway, or a loopback, unspecified, multicast or link local address. Whitelist entries accept CIDR ranges and IPv6, see [Configuration-Enforcement](Configuration-Enforcement) |
+| 1.14.3 | `update.sh` restarts the services that were running when an update fails after stopping them. The dashboard sends browser hardening headers (`nosniff`, no framing, no referrer, a framing-only content security policy) |
 
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 

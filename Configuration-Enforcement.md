@@ -68,7 +68,12 @@ to it goes unseen; keep the two in step.
 
 Addresses on the whitelist are excluded from enforcement at every tier, no
 blocks and no rate limits. Stored in `stage2/whitelist.json`, managed from
-the firewall page.
+the firewall page. Entries can be single addresses or CIDR ranges, IPv4 or
+IPv6.
+
+Since 1.14.2 enforcement also refuses to block or rate limit any protected host,
+any address configured on the gateway, and loopback, unspecified, multicast and
+link local addresses, so a forged source address cannot turn it against them.
 
 Put your own management address here before you do anything else. Blocking
 yourself out of the gateway is the most common self inflicted problem, and

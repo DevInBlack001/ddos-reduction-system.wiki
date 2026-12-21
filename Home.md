@@ -115,7 +115,7 @@ default.
 | Page | Covers |
 |-|-|
 | What each piece does, in plain words | [How It Works](How-It-Works) |
-| Requirements, install, first login | [Installation](Installation) |
+| Requirements, install, first login, the published starting models and training datasets | [Installation](Installation) |
 | Sensor flags | [Configuration](Configuration) |
 | Enforcement tiers, whitelist, shared addresses | [Configuration-Enforcement](Configuration-Enforcement) |
 | Training, retraining, auto-labeling | [Configuration-Auto-Labeling](Configuration-Auto-Labeling) |

@@ -6,7 +6,9 @@
 
 ## Training Mode
 
-To capture labelled data for retraining the classifier:
+The lab's own training set and other datasets are already published, see
+[Installation](Installation#training-datasets). To capture labelled data of
+your own for retraining the classifier:
 
 ```
 --train-csv /path/to/output.csv --label 0

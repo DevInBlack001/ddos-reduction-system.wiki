@@ -97,9 +97,12 @@ retrain timer replaces them with models trained on your own traffic. A failed
 download prints a warning and Stage 2 runs in passive mode until models exist.
 Set `FLOD_SKIP_MODEL_DOWNLOAD=1` to skip the download, or run
 `scripts/fetch_models.sh` on its own (`--force` replaces existing models). The
-checksums protect against a corrupt download, not against a tampered release,
-so treat the release as a trusted source: a model file can run code when it is
-loaded.
+installer checks signatures since 1.15.0: `SHA256SUMS.sig` is verified with
+`ssh-keygen -Y verify` against the public key in `scripts/models_allowed_signers`,
+and a release without a valid signature is refused. Until the project key is
+added and the models are republished signed, set `FLOD_ALLOW_UNSIGNED_MODELS=1`
+to accept a checksum only release. A model file can run code when it is loaded,
+so only install releases you trust.
 
 ### Training datasets
 

@@ -109,6 +109,7 @@ default.
 | 1.14.1 | Security fixes: the sensor binary no longer carries file capabilities, the model download requires every file in the checksum list and uses HTTPS only, SMTP alerts verify the server certificate, and uninstall removes the rate limit rules |
 | 1.14.2 | Enforcement never blocks or rate limits a protected host, an address of the gateway, or a loopback, unspecified, multicast or link local address. Whitelist entries accept CIDR ranges and IPv6, see [Configuration-Enforcement](Configuration-Enforcement) |
 | 1.14.3 | `update.sh` restarts the services that were running when an update fails after stopping them. The dashboard sends browser hardening headers (`nosniff`, no framing, no referrer, a framing-only content security policy) |
+| 1.15.0 | Starting model releases are signature checked. `fetch_models.sh` verifies `SHA256SUMS.sig` against a public key pinned in the repository and refuses an unsigned release unless `FLOD_ALLOW_UNSIGNED_MODELS=1` is set. See [Installation](Installation) |
 
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 

@@ -68,9 +68,14 @@ On the same 771 sessions the RandomForest run took 6 minutes 30 seconds
 instead of 59. The sample is proportional per label and is chosen by a hash
 of each session's start time, so a session stays in it as captures are
 added. A sample scores a few points differently from the full evaluation (0.916
-full, 0.937 and 0.888 for two samples), so for a sampled candidate the
-promotion gate widens both its floor and its tolerance by
-`FLOD_GATE_SAMPLE_MARGIN` (default 0.04).
+full, 0.937 and 0.888 for two samples). Since 1.14.0 the promotion gate applies
+no margin to a sampled score. When the sampled accuracy lies within
+`FLOD_GATE_SAMPLE_MARGIN` (default 0.04) of the floor or of the deployed
+accuracy less the tolerance, the run scores the remaining held out sessions as
+well and the gate decides on the full figure. A figure clear of both thresholds
+decides on the sample. In the simulated lab, the first run on 1.14.0 scored a
+sampled 0.888 for the RandomForest, scored all 771 sessions, got 0.916, and
+promoted it.
 
 Set `FLOD_FORCE_RESWEEP=1` on the retrain service to force a fresh sweep
 on its next run. Do this, for example, after a known shift in the

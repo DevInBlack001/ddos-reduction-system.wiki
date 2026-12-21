@@ -88,6 +88,19 @@ sudo bash scripts/install.sh --interface ens19 --victim-subnet 10.0.0.0/24
 The installer builds Stage 1 in release mode, which takes a few minutes on
 first run.
 
+Since 1.14.0 the installer also downloads the published portable starting
+models from the newest `models-*` release into `/var/lib/flod`, but only when
+no models are installed yet. Each file is checked against the release's
+`SHA256SUMS`, and each model must record the portable feature set. The models
+were trained in the simulated lab environment, so they are a starting point: the
+retrain timer replaces them with models trained on your own traffic. A failed
+download prints a warning and Stage 2 runs in passive mode until models exist.
+Set `FLOD_SKIP_MODEL_DOWNLOAD=1` to skip the download, or run
+`scripts/fetch_models.sh` on its own (`--force` replaces existing models). The
+checksums protect against a corrupt download, not against a tampered release,
+so treat the release as a trusted source: a model file can run code when it is
+loaded.
+
 The retrain timer, once installed, runs at low priority
 (`Nice=10`, `CPUWeight=20`, `IOSchedulingClass=idle`) so it cannot
 contend with live enforcement during an active attack. See

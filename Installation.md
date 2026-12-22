@@ -99,9 +99,11 @@ Set `FLOD_SKIP_MODEL_DOWNLOAD=1` to skip the download, or run
 `scripts/fetch_models.sh` on its own (`--force` replaces existing models). The
 installer checks signatures since 1.15.0: `SHA256SUMS.sig` is verified with
 `ssh-keygen -Y verify` against the public key in `scripts/models_allowed_signers`,
-and a release without a valid signature is refused. Until the project key is
-added and the models are republished signed, set `FLOD_ALLOW_UNSIGNED_MODELS=1`
-to accept a checksum only release. A model file can run code when it is loaded,
+and a release without a valid signature is refused. The pinned key's
+fingerprint is `SHA256:xJ6fcQ/49S2KLg41w7Y59baPvdmZ4EbuM1vzjDcQaZI`. The
+project key is in place since 1.15.1, and the first signed models release is
+still to come, so until then set `FLOD_ALLOW_UNSIGNED_MODELS=1` to accept a
+checksum only release. A model file can run code when it is loaded,
 so only install releases you trust.
 
 ### Training datasets

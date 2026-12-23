@@ -297,7 +297,17 @@ its source. The destination does not matter.
 
 **Certificate warning.** Expected with the self signed certificate the
 installer generates. Click through, or install a certificate issued for the
-host.
+host. From 2.0.1 the installer lists the host name and every IPv4 address in
+the certificate, so a browser matches the address in the URL. A certificate made
+by an earlier release has none: run the installer with `FLOD_REGENERATE_CERT=1`
+to replace it.
+
+**A model shows NOT LOADED.** The Auto Label page names the model and the
+reason, and the Stage 2 log says it is running on the safety rules only.
+Models saved under an older scikit-learn version cannot be read after an
+upgrade (the error reads `__cinit__() takes exactly 4 positional arguments`).
+Retrain with `scripts/train.sh`, then restart Stage 2. `update.sh` warns about
+this after it restarts the service.
 
 **Connection refused.** Check Stage 2 is running and nothing else holds port
 8000.

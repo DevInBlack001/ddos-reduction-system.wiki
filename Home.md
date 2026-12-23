@@ -111,6 +111,10 @@ default.
 | 1.14.3 | `update.sh` restarts the services that were running when an update fails after stopping them. The dashboard sends browser hardening headers (`nosniff`, no framing, no referrer, a framing-only content security policy) |
 | 1.15.0 | Starting model releases are signature checked. `fetch_models.sh` verifies `SHA256SUMS.sig` against a public key pinned in the repository and refuses an unsigned release unless `FLOD_ALLOW_UNSIGNED_MODELS=1` is set. See [Installation](Installation) |
 | 1.15.1 | The project's model signing key is pinned in `scripts/models_allowed_signers` (fingerprint `SHA256:xJ6fcQ/49S2KLg41w7Y59baPvdmZ4EbuM1vzjDcQaZI`). Models signed with it install without `FLOD_ALLOW_UNSIGNED_MODELS=1`. See [Installation](Installation) |
+| 1.15.2 and 1.15.3 | Log retention (`FLOD_LOG_RETENTION_DAYS`, default 90 days), same origin checks on state changing requests, a 12 hour session limit, alert webhooks limited to https and public addresses, an audit line for every manual change, and tests that run on every pull request |
+| 1.16.0 | The sensor socket is created private, a window with a bad number is dropped, the Stage 2 unit is sandboxed, `--max-targets` caps per target state, and the eBPF parser is bounded. The Accounts page lists recent actions |
+| 2.0.0 | Breaking: each window on the sensor socket carries an 8 byte frame header (marker, version, length). Sensor and Stage 2 must both be 2.x. The Interfaces page shows the protocol version |
+| 2.0.1 | A model that cannot be loaded now shows as NOT LOADED on the Auto Label page and in `update.sh`, an error in one window no longer closes the sensor connection, alert targets are checked again on the connection itself, and the installer's certificate lists the host name and addresses. After a scikit-learn upgrade, retrain: saved models from the older version cannot be read, and Stage 2 then runs on the safety rules alone |
 
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 

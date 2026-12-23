@@ -93,6 +93,19 @@ held 100% availability throughout the same attacks. They cut the packet
 rate actually reaching the victim from 30,000 to 33,000 packets a
 second down to 159 to 576.
 
+## The 23 Dec 2026 session on release 2.0.1
+
+Both backends ran twice in the simulated lab environment, with the models
+retrained under scikit-learn 1.10 and calibration applied in every run. The
+first attack phase (`attacker`) drew 43 to 66 DDoS verdicts and 280 to 385
+blocks in all four runs, with the first block 4.8 to 6.6 seconds after the phase
+began. `normal` drew 0 to 2 verdicts. Three mixed attack phases drew no DDoS
+verdicts and `normal_flashcrowd` drew 2 to 4 in every run; both are open in the
+repository's `docs/known-gaps.md`. Under attack the interface carried 7 to 15
+percent fewer packets a second in the libpcap runs, and Stage 1 used more CPU
+with libpcap in every phase (44.5% against 28.7% in `attacker`). A host power
+loss interrupted one libpcap run, which was rerun alone.
+
 ## The 20 Dec 2026 follow-up: two runs on each model set
 
 To test whether the retrained models stopped the multi port flood from being

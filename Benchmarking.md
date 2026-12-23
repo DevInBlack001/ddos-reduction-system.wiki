@@ -99,9 +99,12 @@ Both backends ran twice in the simulated lab environment, with the models
 retrained under scikit-learn 1.10 and calibration applied in every run. The
 first attack phase (`attacker`) drew 43 to 66 DDoS verdicts and 280 to 385
 blocks in all four runs, with the first block 4.8 to 6.6 seconds after the phase
-began. `normal` drew 0 to 2 verdicts. Three mixed attack phases drew no DDoS
-verdicts and `normal_flashcrowd` drew 2 to 4 in every run; both are open in the
-repository's `docs/known-gaps.md`. Under attack the interface carried 7 to 15
+began. `normal` drew 0 to 2 verdicts. Three mixed attack phases showed no DDoS
+verdict lines because Stage 2 stopped logging them once blocks were enabled
+(fixed in 2.0.2); the firewall dropped more than 99 percent of arriving packets
+in those phases. `normal_flashcrowd` drew 2 to 4 verdicts in every run; that and
+the absence of blocks in the mixed phases are open in the repository's
+`docs/known-gaps.md`. Under attack the interface carried 7 to 15
 percent fewer packets a second in the libpcap runs, and Stage 1 used more CPU
 with libpcap in every phase (44.5% against 28.7% in `attacker`). A host power
 loss interrupted one libpcap run, which was rerun alone.

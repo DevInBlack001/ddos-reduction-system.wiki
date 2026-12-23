@@ -115,6 +115,7 @@ default.
 | 1.16.0 | The sensor socket is created private, a window with a bad number is dropped, the Stage 2 unit is sandboxed, `--max-targets` caps per target state, and the eBPF parser is bounded. The Accounts page lists recent actions |
 | 2.0.0 | Breaking: each window on the sensor socket carries an 8 byte frame header (marker, version, length). Sensor and Stage 2 must both be 2.x. The Interfaces page shows the protocol version |
 | 2.0.1 | A model that cannot be loaded now shows as NOT LOADED on the Auto Label page and in `update.sh`, an error in one window no longer closes the sensor connection, alert targets are checked again on the connection itself, and the installer's certificate lists the host name and addresses. After a scikit-learn upgrade, retrain: saved models from the older version cannot be read, and Stage 2 then runs on the safety rules alone |
+| 2.0.2 | Stage 2 logs a Class-2 line for every DDoS window, so benchmark verdict counts no longer read zero once blocks are enabled |
 
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 

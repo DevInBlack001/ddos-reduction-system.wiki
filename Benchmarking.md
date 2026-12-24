@@ -93,6 +93,20 @@ held 100% availability throughout the same attacks. They cut the packet
 rate actually reaching the victim from 30,000 to 33,000 packets a
 second down to 159 to 576.
 
+## The 24 Dec 2026 session on release 2.1.0
+
+The kernel backend ran twice and the libpcap backend once in the simulated lab
+environment, with models retrained on a set that adds Normal plus Flash Crowd
+sessions. Every attack phase blocked on both backends, 293 to 629 addresses in
+the mixed phases that blocked none on 23 Dec, because the per-source block bar
+now has a ceiling (1000 packets per second) and the Class-2 lines print it.
+`normal_flashcrowd` still drew 3 to 5 DDoS verdicts, rate limited and never
+blocked, which stays open in the repository's `docs/known-gaps.md`. Calibration
+failed in both kernel runs because a new field in the sensor's window line was
+not read (fixed in 2.1.0) and applied in the libpcap run. The loss validation
+passed 8 of 8: a full source table was reported as loss and its windows skipped
+the entropy check, and a 64 KiB libpcap buffer produced counted drops.
+
 ## The 23 Dec 2026 session on release 2.0.1
 
 Both backends ran twice in the simulated lab environment, with the models

@@ -53,6 +53,12 @@ entropy means many sources contributing evenly. Low entropy means a few sources
 dominating. It crossing *below* its boundary means traffic has become
 concentrated, which is what a flood from a bounded set of sources looks like.
 
+**Receive Loss** is the share of packets the sensor could not read in the latest
+window, either because libpcap dropped them or because the sensor's source table
+was full. It reads near 0 percent on a healthy gateway. A window that loses more
+than a tenth of its packets is rated up for the loss and skips the entropy check
+and the baseline update, because a thinned sample would mislead both.
+
 Neither alone is conclusive, which is why the classifier looks at both together
 along with protocol mix and source concentration.
 

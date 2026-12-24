@@ -116,6 +116,7 @@ default.
 | 2.0.0 | Breaking: each window on the sensor socket carries an 8 byte frame header (marker, version, length). Sensor and Stage 2 must both be 2.x. The Interfaces page shows the protocol version |
 | 2.0.1 | A model that cannot be loaded now shows as NOT LOADED on the Auto Label page and in `update.sh`, an error in one window no longer closes the sensor connection, alert targets are checked again on the connection itself, and the installer's certificate lists the host name and addresses. After a scikit-learn upgrade, retrain: saved models from the older version cannot be read, and Stage 2 then runs on the safety rules alone |
 | 2.0.2 | Stage 2 logs a Class-2 line for every DDoS window, so benchmark verdict counts no longer read zero once blocks are enabled |
+| 2.1.0 | The sensor measures receive-path loss, scales the rate up for it and skips the entropy check and baseline update on a lossy window (Receive Loss on the dashboard, wire protocol version 3, so update Stage 1 and Stage 2 together). A new `block_rate_ceiling_pps` setting (default 1000) caps the per-source block bar so mixed attack phases block. Calibration reads the new debug line. Models retrained with Normal plus Flash Crowd sessions |
 
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 

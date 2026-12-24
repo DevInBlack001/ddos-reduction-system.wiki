@@ -17,6 +17,7 @@ its default, so an older file keeps working after an update.
 | `block_rate_floor_pps` | 300.0 | A source must exceed this to be blocked, whatever the learned baseline says |
 | `ratelimit_rate_floor_pps` | 50.0 | The same floor for the softer rate limit tier |
 | `block_sigma_multiplier` | 10.0 | How far above baseline a single source must sit to be blocked |
+| `block_rate_ceiling_pps` | 1000.0 | The most the block bar may rise to. The bar is the larger of the floor and the learned baseline plus the multiplier, never above this, so a baseline that has followed an attack upward cannot lift the bar above every attacker |
 | `block_hysteresis_windows` | 2 | Consecutive attack windows required before a hard block |
 | `block_duration_seconds` | 3600 | How long a block lasts |
 | `ratelimit_duration_seconds` | 3600 | How long a rate limit lasts |

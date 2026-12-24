@@ -83,12 +83,14 @@ systemctl status ddos-stage1
 Or check the release you installed from. The two lines differ enough that
 following the wrong pages will waste your time.
 
+**Version generations.** 0.x is Legacy, 1.x is the previous protocol generation and 2.x is the current one. A page that covers more than one generation says so at its top. The sensor and Stage 2 must come from the same generation.
+
 **1.x** adds a second capture backend that runs in the kernel using XDP and
 TC, selected with `--capture-mode`. It also adds tuning flags for the
 detection boundaries. Everything from 0.x still works and remains the
 default.
 
-### Version History (1.x)
+### Version History, 1.x (previous protocol generation)
 
 | Version | What it added |
 |---|---|
@@ -113,6 +115,11 @@ default.
 | 1.15.1 | The project's model signing key is pinned in `scripts/models_allowed_signers` (fingerprint `SHA256:xJ6fcQ/49S2KLg41w7Y59baPvdmZ4EbuM1vzjDcQaZI`). Models signed with it install without `FLOD_ALLOW_UNSIGNED_MODELS=1`. See [Installation](Installation) |
 | 1.15.2 and 1.15.3 | Log retention (`FLOD_LOG_RETENTION_DAYS`, default 90 days), same origin checks on state changing requests, a 12 hour session limit, alert webhooks limited to https and public addresses, an audit line for every manual change, and tests that run on every pull request |
 | 1.16.0 | The sensor socket is created private, a window with a bad number is dropped, the Stage 2 unit is sandboxed, `--max-targets` caps per target state, and the eBPF parser is bounded. The Accounts page lists recent actions |
+
+### Version History, 2.x (current protocol generation)
+
+| Version | What it added |
+|---|---|
 | 2.0.0 | Breaking: each window on the sensor socket carries an 8 byte frame header (marker, version, length). Sensor and Stage 2 must both be 2.x. The Interfaces page shows the protocol version |
 | 2.0.1 | A model that cannot be loaded now shows as NOT LOADED on the Auto Label page and in `update.sh`, an error in one window no longer closes the sensor connection, alert targets are checked again on the connection itself, and the installer's certificate lists the host name and addresses. After a scikit-learn upgrade, retrain: saved models from the older version cannot be read, and Stage 2 then runs on the safety rules alone |
 | 2.0.2 | Stage 2 logs a Class-2 line for every DDoS window, so benchmark verdict counts no longer read zero once blocks are enabled |
@@ -122,7 +129,7 @@ default.
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 
 | Page | Covers |
-|-|-|
+|---|---|
 | What each piece does, in plain words | [How It Works](How-It-Works) |
 | Requirements, install, first login, the published starting models and training datasets | [Installation](Installation) |
 | Sensor flags | [Configuration](Configuration) |

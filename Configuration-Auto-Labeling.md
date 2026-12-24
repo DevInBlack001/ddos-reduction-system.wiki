@@ -1,6 +1,6 @@
 # Training, Retraining and Auto-Labeling
 
-> For the **1.x** line. Sensor flags live on the main
+> Covers **2.x** (current) and **1.x** (previous). Sensor flags live on the main
 > [Configuration](Configuration) page; this page covers manual training
 > capture, the periodic retrain job, and confidence-gated auto-labeling.
 

@@ -1,6 +1,6 @@
 # Legacy 0.x
 
-For the **0.x** line, which ended at 0.5.5. Capture is libpcap only. Running 1.x
+For the **0.x** line (Legacy), which ended at 0.5.5. Capture is libpcap only. Running 1.x
 or later? Use [Installation](Installation), [Configuration](Configuration) and
 [Troubleshooting](Troubleshooting) instead.
 

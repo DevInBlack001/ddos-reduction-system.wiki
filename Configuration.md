@@ -1,6 +1,6 @@
 # Configuration
 
-> For the **1.x** line. Running 0.5.5 or earlier? See
+> Covers **2.x** (current protocol generation) and **1.x** (previous protocol generation); the steps are the same unless a step names a version. The sensor and Stage 2 must be the same generation, since 2.0.0 changed the socket format. Running 0.5.5 or earlier (Legacy)? See
 > [Legacy 0.x](Legacy-0x#configuration).
 
 Settings live in three places: the Stage 1 service unit, the dashboard, and a

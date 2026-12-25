@@ -467,7 +467,9 @@ ignores those two columns and keeps classifying correctly. The
 being blocked wrongly. Recapture under the current floors, or train the
 Isolation Forest on rows from this deployment, and see
 [Configuration-Auto-Labeling](Configuration-Auto-Labeling#automatic-labeling).
-Once the training set and the floors agree, the flag rate falls. In the
+Since 2.3.0 the portable feature set carries no absolute sigma columns and
+the forest is fitted on Normal and Flash Crowd rows only, so this mismatch no
+longer drives the flag rate. Once the training set and the floors agree, the flag rate falls. In the
 lab it was 0.3% to 1.2% of Normal windows and 0.0% to 1.7% of Flash
 Crowd windows under the deployed tuning.
 

@@ -30,7 +30,7 @@ readable only by you.
 |-|-|-|
 | `CAPTURE_MODES` | `kernel pcap` | Backends to run, in order. Each gets the full phase set. Add `off` to run an unprotected control first, with Stage 1 and Stage 2 stopped and both ipsets emptied but the gateway still forwarding. That gives the protected runs something to compare against. |
 | `RUNS_PER_MODE` | `1` | Repeats per backend. Two or more gives a run to run spread. |
-| `CALIBRATE` | `off` | `measure` or `apply` runs `scripts/calibrate.py` during warm-up. |
+| `CALIBRATE` | `off` | `measure` or `apply` runs `scripts/calibrate.py` during warm-up. The run refuses floors from a sample where a target spent over 25% of it flagged (`--strict`); set `CALIBRATE_ACCEPT_FLAGGED=1` to accept. |
 | `ATTACK_SWEEP_SECS` | `0` | Seconds each attack type runs alone and with Normal traffic after the main phases. |
 | `NORMAL_VARIANTS`, `FLASHCROWD_VARIANTS`, `ATTACK_VARIANTS` | empty | Named traffic variants that rotate between phases. |
 | `IDLE_INGRESS_MAX_PPS` | `300` | The ingress interface must stay under this many packets a second with every generator stopped. |

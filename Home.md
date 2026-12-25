@@ -128,6 +128,7 @@ default.
 | 2.3.0 | The Isolation Forest is fitted on Normal and Flash Crowd rows only, `calibrate.py --strict` refuses a biased sample without `--apply`, and the live benchmark adds TTL crowd repeats, a path shift stage and per phase Isolation Forest flags. |
 | 2.4.0 | Stage 2 writes one rate limit batch per window (no backlog under a randomized source flood), the block bar is held while a target is flagged, the models are retrained with spoof sessions, and the path shift stage shapes every generator host. |
 | 2.4.1 | Lab Control lists the benchmark statistics and chart scripts. |
+| 2.5.0 | Adds `scripts/make_model_charts.py` (accuracy, recall, confusion matrix and Isolation Forest charts) and the 25 Dec training set (`lab/training_data_merged_v9_20261225.csv`, 129,317 rows). The datasets are in the `lab-datasets-20261225` release. |
 
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 

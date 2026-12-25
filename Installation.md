@@ -111,14 +111,15 @@ so only install releases you trust.
 The data the starting models were trained on is published too, so you can
 retrain, compare or audit without capturing your own first:
 
-- The training set the models come from is `lab/training_data_merged_v6_20261211.csv`
+- The training set the models come from is `lab/training_data_merged_v9_20261225.csv`
   in the repository (13 columns, ending in `timestamp` and `label`, where 0 is
   Normal, 1 is Flash Crowd and 2 is DDoS). Pass it to the installer with
   `--training-csv` to retrain on it.
-- The GitHub release `lab-datasets-20261219` holds the other lab datasets (the
+- The GitHub release `lab-datasets-20261225` holds the spoof rows and the 25 Dec
+  benchmark reports, and `lab-datasets-20261219` holds the other lab datasets (the
   DDoS, auto labeled, overlap and anomalous captures and earlier training set
   versions) and the per phase packet captures of the 19 Dec benchmark session,
-  with a `SHA256SUMS` file to check them (`sha256sum -c SHA256SUMS`).
+  each with a `SHA256SUMS` file to check them (`sha256sum -c SHA256SUMS`).
 
 All of it was recorded in the simulated lab environment. Treat it as a starting
 point: your own traffic will differ, and the retrain timer adapts the models to

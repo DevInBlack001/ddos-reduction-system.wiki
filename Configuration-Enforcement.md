@@ -18,6 +18,7 @@ its default, so an older file keeps working after an update.
 | `ratelimit_rate_floor_pps` | 50.0 | The same floor for the softer rate limit tier |
 | `block_sigma_multiplier` | 10.0 | How far above baseline a single source must sit to be blocked |
 | `block_rate_ceiling_multiplier` | 20.0 | The most the block bar may rise to, as a multiple of the victim's calm rate (the smoothed rate of its Normal windows). 0 uses only the fixed ceiling below. |
+| `block_bar_max_rise_ratio` | 1.0 | The most the block bar may rise in one window while the sensor has the target flagged (1.0 holds it; it falls at once and follows freely when calm). Stops a baseline that accepted a long flood from lifting the bar above every source. |
 | `calm_rate_weight` | 0.02 | How fast the calm rate follows Normal windows. |
 | `calm_rate_update_ratio` | 2.0 | A window above this multiple of the calm rate is not counted as calm. |
 | `block_rate_ceiling_pps` | 1000.0 | The fixed ceiling, used until a victim has a calm rate.  The bar is the larger of the floor and the learned baseline plus the multiplier, never above this, so a baseline that has followed an attack upward cannot lift the bar above every attacker |

@@ -126,6 +126,8 @@ default.
 | 2.1.0 | The sensor measures receive-path loss, scales the rate up for it and skips the entropy check and baseline update on a lossy window (Receive Loss on the dashboard, wire protocol version 3, so update Stage 1 and Stage 2 together). A new `block_rate_ceiling_pps` setting (default 1000) caps the per-source block bar so mixed attack phases block. Calibration reads the new debug line. Models retrained with Normal plus Flash Crowd sessions |
 | 2.2.0 | The per-source block bar's ceiling is a multiple of each victim's calm rate, set on the firewall page. |
 | 2.3.0 | The Isolation Forest is fitted on Normal and Flash Crowd rows only, `calibrate.py --strict` refuses a biased sample without `--apply`, and the live benchmark adds TTL crowd repeats, a path shift stage and per phase Isolation Forest flags. |
+| 2.4.0 | Stage 2 writes one rate limit batch per window (no backlog under a randomized source flood), the block bar is held while a target is flagged, the models are retrained with spoof sessions, and the path shift stage shapes every generator host. |
+| 2.4.1 | Lab Control lists the benchmark statistics and chart scripts. |
 
 **0.x** captures in user space with libpcap only and ended at 0.5.5. Its pages are on one [Legacy 0.x](Legacy-0x) page.
 
